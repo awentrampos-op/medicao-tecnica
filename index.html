@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Medição técnica</title>
+<meta name="claude:search" content="Aplicativo de medição de ambientes para móveis planejados, em folha branca com ferramentas em cinza e preto. A pessoa desenha paredes, pedra, viga e base à mão, escreve as medidas com a caneta, lista eletros, aquecedor, móveis, louças e itens do local, marca cotas livres e vê a parede de frente e o ambiente em perspectiva. Aponta canto fora de esquadro, prumo e nível. Salva um arquivo que os geradores de paredes e de cadernos leem.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Medição"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icones/icone-180.png"><link rel="icon" href="icones/icone-192.png">
+<link rel="stylesheet" href="estilo.css">
+</head><body>
+<canvas id="cv" aria-label="Folha de desenho"></canvas>
+<canvas id="tri" aria-label="Ambiente em perspectiva" hidden></canvas>
+<div class="flut" id="amb"><button id="abreLista" aria-label="Medições"><svg class="i" viewBox="0 0 24 24"><path d="M3.500 6.500h6l2 2.500h9v10h-17z"/></svg></button><input id="cliente" placeholder="Nome do cliente" aria-label="Nome do cliente" autocomplete="off"><div id="ambs"></div></div>
+<div class="flut" id="acoes">
+<button id="desfaz" aria-label="Desfazer"><svg class="i" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
+<button id="refaz" aria-label="Refazer"><svg class="i" viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5.5 5.5 0 0 0 0 11h3"/></svg></button>
+<button id="enquadra" aria-label="Enquadrar o desenho"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V5h5M15 5h5v4M20 15v4h-5M9 19H4v-4"/></svg></button>
+<button id="abreFotos"><svg class="i" viewBox="0 0 24 24"><path d="M4 7.5h3.5L9.3 5h5.4l1.8 2.5H20V19H4z"/><circle cx="12" cy="13" r="3.4"/></svg><span></span></button>
+<button id="falta"></button></div>
+<nav class="flut" id="ferr" aria-label="Ferramentas"></nav>
+<div class="flut" id="cores" hidden></div>
+<div class="flut" id="vistas" role="group" aria-label="Jeito de ver" hidden></div>
+<div id="inicio"><svg viewBox="0 0 400 230" aria-hidden="true"><path class="reta" d="M60 205V40h160v70h120v95"/><path class="mao" pathLength="1" d="M58 207c5-52-3-110 4-164 50-8 104 3 157-4 6 23-3 46 3 70 38 5 78-3 117 2 5 32-2 62 2 94"/></svg>
+<h1>Contorne o ambiente com um traço</h1><p>Pode sair torto. O aplicativo endireita as paredes e pede a medida de cada uma.</p><button class="sec" id="verExemplo">Ver um exemplo pronto</button></div>
+<div id="dica" role="status"><span></span></div>
+<section id="fotos" hidden><div><h1>Fotos da obra</h1><p>Fotografe a parede e toque em cada tomada ou cano para anotar a medida. O ponto vai sozinho para a planta.</p>
+<div class="linha"><label class="acao"><svg class="i" viewBox="0 0 24 24"><path d="M4 7.5h3.5L9.3 5h5.4l1.8 2.5H20V19H4z"/><circle cx="12" cy="13" r="3.4"/></svg>Tirar foto<input type="file" id="tira" accept="image/*" capture="environment"></label><label class="sec">Escolher da galeria<input type="file" id="galeria" accept="image/*" multiple></label><button class="sec" id="fechaFotos">Voltar à planta</button></div><div id="grade"></div></div></section>
+<section id="lista" hidden><div><h1>Medições</h1><p id="avisoNuvem"></p><div class="linha"><button class="acao" id="novaM">Nova medição</button><label class="sec">Abrir um arquivo<input type="file" id="abreArq" accept=".json,application/json"></label><button class="sec" id="fechaLista">Voltar ao desenho</button></div><div id="instala" hidden></div><ul id="listaM"></ul></div></section>
+<aside class="flut" id="painel" aria-label="Medidas" hidden><div id="info"></div><div id="tec"><div id="teclas"></div><div id="escrita"><div id="leitura" role="status"></div><canvas id="quadro" aria-label="Quadro para escrever a medida"></canvas><div class="linha"><button id="limpaq">Limpar</button><button id="okq" class="acao">OK</button></div></div><div id="modoq" class="op"><button data-m="1">Escrever</button><button data-m="0">Teclado</button></div></div></aside>
+<script src="js/poligonos.js"></script>
+<script src="js/contorno.js"></script>
+<script src="js/modelo.js"></script>
+<script src="js/itens.js"></script>
+<script src="js/desvios.js"></script>
+<script src="js/ficha.js"></script>
+<script src="js/desenho.js"></script>
+<script src="js/cotas.js"></script>
+<script src="js/elevacao.js"></script>
+<script src="js/vista3d.js"></script>
+<script src="js/toque.js"></script>
+<script src="js/cartao.js"></script>
+<script src="js/topo.js"></script>
+<script src="js/fotos.js"></script>
+<script src="js/guarda.js"></script>
+<script src="js/exemplo.js"></script>
+<script src="js/rede.js"></script>
+<script src="js/escrita.js"></script>
+<script src="js/instala.js"></script>
+<script src="js/lista.js"></script>
+<script src="js/arranque.js"></script>
+</body></html>

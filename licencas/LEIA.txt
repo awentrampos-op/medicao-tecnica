@@ -1,0 +1,3 @@
+js/poligonos.js  polygon-clipping 0.15.7, Mike Fogel e colaboradores, licença MIT. https://github.com/mfogel/polygon-clipping
+fontes/InstrumentSans.woff2  Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans), SIL Open Font License 1.1. https://openfontlicense.org
+js/rede.js  pesos treinados por treino/treina.py com MNIST e traços sintéticos.
