@@ -27,8 +27,11 @@
 <div id="dica" role="status"><span></span></div>
 <section id="fotos" hidden><div><h1>Fotos da obra</h1><p>Fotografe a parede e toque em cada tomada ou cano para anotar a medida. O ponto vai sozinho para a planta.</p>
 <div class="linha"><label class="acao"><svg class="i" viewBox="0 0 24 24"><path d="M4 7.5h3.5L9.3 5h5.4l1.8 2.5H20V19H4z"/><circle cx="12" cy="13" r="3.4"/></svg>Tirar foto<input type="file" id="tira" accept="image/*" capture="environment"></label><label class="sec">Escolher da galeria<input type="file" id="galeria" accept="image/*" multiple></label><button class="sec" id="fechaFotos">Voltar à planta</button></div><div id="grade"></div></div></section>
-<section id="lista" hidden><div><h1>Medições</h1><p id="avisoNuvem"></p><div class="linha"><button class="acao" id="novaM">Nova medição</button><label class="sec">Abrir um arquivo<input type="file" id="abreArq" accept=".json,application/json"></label><button class="sec" id="fechaLista">Voltar ao desenho</button></div><div id="instala" hidden></div><ul id="listaM"></ul></div></section>
-<aside class="flut" id="painel" aria-label="Medidas" hidden><div id="info"></div><div id="tec"><div id="teclas"></div><div id="escrita"><div id="leitura" role="status"></div><canvas id="quadro" aria-label="Quadro para escrever a medida"></canvas><div class="linha"><button id="limpaq">Limpar</button><button id="okq" class="acao">OK</button></div></div><div id="modoq" class="op"><button data-m="1">Escrever</button><button data-m="0">Teclado</button></div></div></aside>
+<section id="lista" hidden><div><h1>Medições</h1><p id="avisoNuvem"></p><div class="linha"><button class="acao" id="novaM">Nova medição</button><label class="sec">Abrir um arquivo<input type="file" id="abreArq" accept=".json,application/json"></label><button class="sec" id="ensinaL">Ensinar a minha letra</button><button class="sec" id="fechaLista">Voltar ao desenho</button></div><div id="instala" hidden></div><ul id="listaM"></ul></div></section>
+<aside class="flut" id="painel" aria-label="Medidas" hidden><div id="info"></div><div id="tec"><div id="teclas"></div><div id="escrita"><div id="leitura" role="status"></div><canvas id="quadro" aria-label="Quadro para escrever a medida"></canvas></div>
+<div class="linha" id="peq"><div id="modoq"><button data-m="1">Escrever</button><button data-m="0">Teclado</button></div><button id="limpaq">Limpar</button><button id="voltaq" aria-label="Tirar o último traço"><svg class="i" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11h-3"/></svg></button><button id="okq" class="acao">OK</button></div></div></aside>
+<section id="letra" hidden><div><button class="sec" id="fechaL">Parar</button><h1 id="pedeL"></h1><p id="passoL"></p><canvas id="quadroL" aria-label="Quadro para ensinar a letra"></canvas><p id="erroL" role="alert"></p><div class="linha"><button class="sec" id="volL">Tirar o último traço</button><button class="sec" id="repeteL">Ensinar outra pessoa</button><button class="acao" id="okL"></button></div></div></section>
+<div class="flut" id="menuamb" role="dialog" aria-label="Ambiente" hidden></div>
 <script src="js/poligonos.js"></script>
 <script src="js/contorno.js"></script>
 <script src="js/modelo.js"></script>
@@ -39,6 +42,9 @@
 <script src="js/cotas.js"></script>
 <script src="js/elevacao.js"></script>
 <script src="js/vista3d.js"></script>
+<script src="js/fontepdf.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/relatorio.js"></script>
 <script src="js/toque.js"></script>
 <script src="js/cartao.js"></script>
 <script src="js/topo.js"></script>

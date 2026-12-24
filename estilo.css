@@ -69,7 +69,7 @@ label input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 #listaM .abre{flex:1 1 260px;text-align:left;padding:10px;min-height:64px}#listaM b{display:block;font-size:18px;font-weight:650}#listaM .abre span{display:block;color:var(--apoio);font-size:15px}#listaM .aberta b::after{content:"aberta";font-size:13px;font-weight:600;background:var(--preto);color:#fff;border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:2px}
 .onde{font-size:15px;color:var(--falta);font-weight:550}.onde.ok{color:var(--apoio)}.lixo{width:44px;padding:0;display:grid;place-items:center;color:var(--apoio)}.sec.perigo{background:#f7e3df;color:#8d1c12}#listaM .nada{padding:20px 10px;color:var(--apoio)}
 @media (max-width:900px){#lista{padding:128px 18px 40px}}
-#painel{right:12px;top:76px;width:348px;max-height:calc(100% - 88px);flex-direction:column;align-items:stretch;overflow:hidden;border-radius:16px;animation:entra .22s cubic-bezier(.2,.8,.2,1)}
+#painel{right:12px;top:76px;width:clamp(380px,37vw,440px);max-height:calc(100% - 88px);flex-direction:column;align-items:stretch;overflow:hidden;border-radius:16px;animation:entra .22s cubic-bezier(.2,.8,.2,1)}
 @keyframes entra{from{opacity:0;transform:translateX(14px)}}
 #info{flex:0 1 auto;overflow:auto;padding:14px 16px 12px;scrollbar-width:thin}
 #info p{margin:4px 0 10px;color:var(--apoio);font-size:15px}
@@ -99,18 +99,23 @@ label input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .pe{margin-top:14px}.forma .sec{flex:1 1 auto;min-width:max-content;min-height:44px;padding:0 12px;gap:7px;white-space:nowrap}.forma .sec svg{width:20px;height:20px}.pe button{flex:1;padding:0 10px}
 #tec{display:none;padding:10px;background:#f0efeb;flex:none}#tec.on{display:block}
 #teclas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#tec.escreve #teclas,#tec:not(.escreve) #escrita{display:none}
-#quadro{position:static;display:block;width:100%;height:172px;background:#fff;border-radius:12px;touch-action:none;box-shadow:inset 0 0 0 1px #d9d7cf}
-#leitura{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--falta);font-weight:600}#leitura:not(:empty){min-height:44px;padding-bottom:8px}#leitura span{flex:1}#leitura button{background:var(--faltaf);min-height:44px;font-weight:700}
-#escrita .linha{margin-top:8px}#limpaq{flex:1;font-weight:600;color:var(--apoio)}#okq{flex:1.6;font-size:18px}#modoq{margin-top:8px;background:#e3e1da}#tec.escreve [data-m="1"],#tec:not(.escreve) [data-m="0"]{background:#fff;color:var(--preto);font-weight:650}
+#quadro,#quadroL{display:block;width:100%;height:clamp(200px,34vh,290px);background:#fff;border-radius:12px;touch-action:none;box-shadow:inset 0 0 0 1px #d9d7cf}
+/* altura fixa: o quadro não pode andar enquanto a pessoa escreve */
+#leitura{display:flex;align-items:center;gap:10px;height:52px;padding-bottom:8px;font-size:15px;color:var(--apoio);font-weight:550;overflow:hidden}#leitura span{flex:1;line-height:1.25}#leitura .atencao{color:var(--falta);font-weight:650}#leitura>button{background:#fff;min-height:44px;font-weight:650;box-shadow:inset 0 0 0 1px #cfcdc5;white-space:nowrap}
+.digs{display:flex;gap:4px;align-items:center}.digs button,.algs button{min-height:44px;padding:0;font-size:24px;font-weight:650;background:#fff;box-shadow:inset 0 0 0 1px #d9d7cf}.digs button{width:44px}.digs .duvida{background:var(--faltaf);color:var(--falta);box-shadow:inset 0 0 0 1.5px var(--ponto)}.digs i{font:650 26px/1 "Instrument Sans",sans-serif;color:var(--tinta)}
+.algs{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;flex:1}.algs .on{background:var(--preto);color:#fff}
+#peq{margin-top:8px;flex-wrap:nowrap}#peq button{font-weight:600;color:var(--apoio);min-height:50px}#modoq{display:flex}#modoq button{background:#e3e1da;color:var(--preto)}#tec.escreve [data-m="1"],#tec:not(.escreve) [data-m="0"],#tec:not(.escreve) #peq>button{display:none}
+#voltaq{width:52px;padding:0;display:grid;place-items:center}#peq #okq{flex:1;font-size:19px;font-weight:700;color:#fff}
+#val:read-only{pointer-events:none}
 #teclas button{background:#fff;font-size:24px;font-weight:600;min-height:52px;padding:0;box-shadow:0 1px 1.5px #14141320;display:grid;place-items:center}
 #teclas button:active{background:#d9d7cf}#teclas .ok{grid-row:span 2;background:var(--preto);color:#fff;font-size:18px;font-weight:700}#teclas .ok:active{background:var(--preto2)}#teclas .t2{font-size:15px;background:transparent;box-shadow:none;color:var(--apoio);font-weight:650}
-@media (max-height:760px){#teclas button{min-height:44px}#quadro{height:132px}.baixo{display:none}}
+@media (max-height:760px){#teclas button{min-height:44px}.baixo{display:none}}
 @media (max-width:900px){
  #amb{max-width:none;right:12px;height:48px}#ambs{flex:1}#cliente{width:146px}
  #acoes{top:66px;height:48px}
  #ferr{top:auto;bottom:10px;left:10px;right:10px;width:auto;flex-direction:row;overflow-x:auto;max-height:none}#ferr button{width:62px;min-height:50px}#ferr hr{width:1px;height:34px;border:0;border-left:1px solid #d3d1c9;margin:auto 3px}
  #painel{left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:62%;z-index:5;animation:sobe .22s cubic-bezier(.2,.8,.2,1)}
- #teclas button{min-height:44px}#quadro{height:138px}.frente{max-height:110px}
+ #teclas button{min-height:44px}.frente{max-height:110px}
  #cores{left:10px;bottom:84px;top:auto!important}#dica{bottom:90px}#inicio{inset:120px 16px 90px}#inicio h1{font-size:25px}#fotos{padding:128px 18px 100px}
 }
 @keyframes sobe{from{opacity:0;transform:translateY(20px)}}
@@ -137,8 +142,21 @@ label input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 @media (max-width:900px){#acoes{top:calc(66px + var(--st))}#ferr{top:auto;left:10px;right:10px;bottom:calc(10px + var(--sb))}#painel{top:auto;left:10px;right:10px;bottom:calc(10px + var(--sb))}#dica{bottom:calc(90px + var(--sb))}#fotos,#lista{padding-top:calc(128px + var(--st))}}
 
 /* iPad em pé: cartão embaixo, medidas de um lado e o quadro de escrever do outro */
-@media (max-width:900px){#painel{max-height:58%}#vistas{top:calc(66px + var(--st));height:48px}}
-@media (min-width:601px) and (max-width:900px){#painel{flex-direction:row;max-height:46%}#info{flex:1 1 0}#tec{width:352px;overflow:auto;align-self:stretch}#info .frente{max-height:150px}#quadro{height:210px}#ferr{justify-content:space-between}}
+@media (max-width:900px){#painel{max-height:64%}#vistas{top:calc(66px + var(--st));height:48px}}
+@media (min-width:601px) and (max-width:900px){#painel{flex-direction:row;max-height:47%}#info{flex:1 1 0}#tec{width:min(56%,470px);overflow:auto;align-self:stretch}#info .frente{max-height:150px}#ferr{justify-content:space-between}}
 @media (max-width:600px){#vistas{top:calc(122px + var(--st))}}
 #instala{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--cinza);border-radius:12px;padding:14px 16px;margin-top:20px}#instala span{flex:1 1 280px;color:var(--preto2)}#instala b{color:var(--preto)}
 html{touch-action:manipulation}
+
+/* tocar no nome do ambiente */
+.seta{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-left:7px;vertical-align:-1px}
+#menuamb{width:min(400px,calc(100vw - 20px));display:block;padding:14px 16px 16px;z-index:8;animation:abre .16s cubic-bezier(.2,.8,.2,1)}#menuamb .tx{margin-top:0}#menuamb .tx input{font-size:18px;font-weight:650}#menuamb .linha{margin-top:16px}#menuamb .linha button{flex:1}#menuamb p{margin:6px 0 0;color:var(--apoio)}
+@keyframes abre{from{opacity:0;transform:translateY(-6px)}}
+/* o que sai do aplicativo */
+.salva{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--cinza);border-radius:12px;padding:12px 14px;margin-top:10px;min-height:68px}.salva:active{background:var(--cinza2)}.salva span{color:var(--apoio);font-size:15px;line-height:1.3}.salva b{display:block;color:var(--preto);font-size:17px;font-weight:650}
+/* ensinar a letra */
+#letra{position:fixed;inset:0;background:var(--papel);z-index:9;overflow:auto;padding:calc(24px + var(--st)) 24px calc(24px + var(--sb))}#letra>div{max-width:760px;margin:auto}#letra h1{font-size:54px;line-height:1.1;letter-spacing:.04em;font-weight:650;margin:22px 0 4px}#letra p{color:var(--apoio);margin:0 0 14px;max-width:60ch}#letra #erroL{color:var(--falta);font-weight:600;min-height:24px;margin:10px 0}#quadroL{height:clamp(240px,42vh,380px);background:#fbfaf8}
+@media (min-width:901px){#info .frente{max-height:clamp(96px,16vh,190px)}}
+@media (min-width:601px) and (max-width:900px){#quadro{height:min(400px,32vh)}}
+/* o título e o fechar continuam à vista quando o cartão rola */
+#info>.cab:first-child{position:sticky;top:-14px;z-index:2;background:var(--cartao);margin:-14px -16px 0;padding:10px 16px 4px}

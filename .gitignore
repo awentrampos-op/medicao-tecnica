@@ -5,3 +5,10 @@ __pycache__/
 *medição*.json
 *medicao*.json
 treino/dados/
+*medição*.pdf
+*medicao*.pdf
+treino/f/
+treino/*.pkl
+treino/*.npy
+treino/*.png
+treino/*.json

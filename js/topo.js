@@ -11,7 +11,7 @@ $('ferr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 function vistas(){const n=segs(),b=$('vistas');b.hidden=!n.length||verFotos||verLista||!!foto;if(b.hidden)return;const i=elev?n.findIndex(o=>o.s.id===elev):-1,v=tri?'tri':elev?'frente':'planta';
   b.innerHTML=[['planta','Planta'],['frente','Frente'],['tri','3D']].map(([k,t])=>`<button data-vi="${k}" class="${k===v?'on':''}" aria-pressed="${k===v}">${t}</button>`).join('')+(elev?`<hr><button data-vi="-1" aria-label="Parede anterior">${ic('<path d="m14 6-6 6 6 6"/>')}</button><span>Parede ${i+1} de ${n.length}</span><button data-vi="1" aria-label="Próxima parede">${ic('<path d="m10 6 6 6-6 6"/>')}</button>`:'');$('tri').hidden=!tri;}
 $('vistas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.vi,n=segs();guardaBuf();if(v==='planta')vaiPlanta();else if(v==='tri'){vaiPlanta();tri=true;cam.pronta=false;marca3='';}else if(v==='frente'){if(!elev)vaiFrente(sel?.t==='seg'?sel.id:sel&&obj(sel)?.seg||n[0].s.id);}else{const i=n.findIndex(o=>o.s.id===elev);sel=null;vaiFrente(n[(i+ +v+n.length)%n.length].s.id);}tudo();});
-function topo(){$('ambs').innerHTML=M.ambs.map((a,i)=>`<button data-i="${i}" class="${i===iA?'on':''}">${esc(a.nome)}</button>`).join('')+`<button data-i="+" class="mais" aria-label="Novo ambiente">${ic('<path d="M12 5v14M5 12h14"/>')}</button>`;
+function topo(){$('ambs').innerHTML=M.ambs.map((a,i)=>`<button data-i="${i}" class="${i===iA?'on':''}" ${i===iA?`aria-haspopup="dialog" aria-expanded="${menuA}" aria-label="${esc(a.nome)}, renomear ou excluir"`:''}>${esc(a.nome)}${i===iA?'<svg class="seta" viewBox="0 0 12 12" aria-hidden="true"><path d="m2.500 4.500 3.500 3.500 3.500-3.500"/></svg>':''}</button>`).join('')+`<button data-i="+" class="mais" aria-label="Novo ambiente">${ic('<path d="M12 5v14M5 12h14"/>')}</button>`;
   $('desfaz').disabled=!passado.length;$('refaz').disabled=!futuro.length;$('fotos').hidden=!verFotos;$('abreFotos').lastElementChild.textContent=A.fotos.length||'Fotos';$('abreFotos').setAttribute('aria-label','Fotos da obra');
   const n=pend().length,b=$('falta');b.hidden=!A.chains.length;b.className=n?'':'ok';b.innerHTML=n?`<i></i>Falta medir ${n}`:ic('<path d="m5 12.500 4.500 4.500L19 7.500"/>')+'Tudo medido';
   if($('cliente')!==document.activeElement)$('cliente').value=M.cliente;}
@@ -19,8 +19,27 @@ $('falta').onclick=()=>{guardaBuf();verFotos=verLista=false;foto=null;geral=!(ge
 $('abreFotos').onclick=()=>{guardaBuf();foto=null;sel=null;geral=false;verLista=false;verFotos=true;tudo();};
 $('fechaFotos').onclick=()=>{verFotos=false;tool='sel';tudo();};
 $('verExemplo').onclick=()=>exemplo();
-function vaiAmb(i){iA=i;A=M.ambs[iA];sel=null;foto=null;elev=null;tri=false;armado=null;apagaAmb=false;verFotos=verLista=false;passado=[];futuro=[];fi=0;enquadra();tudo();}
-$('ambs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;guardaBuf();geral=false;if(b.dataset.i==='+'){M.ambs.push(novoAmb('Ambiente '+(M.ambs.length+1)));iA=M.ambs.length-1;renomeando=geral=true;tool='parede';}else iA=+b.dataset.i;vaiAmb(iA);});
+function vaiAmb(i){iA=i;A=M.ambs[iA];sel=null;foto=null;elev=null;tri=false;armado=null;verFotos=verLista=false;passado=[];futuro=[];fi=0;enquadra();tudo();$('ambs').querySelector('.on')?.scrollIntoView({block:'nearest',inline:'nearest'});}
+/* ---- tocar no nome do ambiente aberto: renomear, duplicar, excluir ---- */
+let menuA=false,excluiA=false;const NOMES=['Cozinha','Lavanderia','Banheiro','Quarto','Sala','Closet','Escritório','Área gourmet'];
+const conteudo=a=>{const n=a.chains.reduce((t,c)=>t+c.segs.length,0),p=(q,s,l)=>q?[`${q} ${q===1?s:l}`]:[];return[...p(n,'parede','paredes'),...p(a.pts.length,'ponto','pontos'),...p(a.itens.length,'item','itens'),...p(a.fotos.length,'foto','fotos')];};
+function abreMenu(){if(menuA)return fechaMenu();guardaBuf();menuA=true;excluiA=false;sel=null;geral=false;tudo();desenhaMenu();const n=$('nomeamb');if(/^Ambiente \d+$/.test(A.nome)){n.focus();n.select();}}
+function desenhaMenu(){const e=$('menuamb'),b=$('ambs').querySelector('.on')?.getBoundingClientRect(),l=conteudo(A);e.hidden=false;
+  e.innerHTML=excluiA?`<h2>Excluir ${esc(A.nome)}?</h2><p>${l.length?`${esc(l.join(', ').replace(/, ([^,]*)$/,' e $1'))} saem da medição. Não dá para desfazer.`:'O ambiente está vazio.'}</p><div class="linha"><button class="sec perigo" data-am="exclui2">Excluir de vez</button><button class="sec" data-am="mantem">Manter</button></div>`
+    :`<label class="tx"><span>Nome do ambiente</span><input id="nomeamb" value="${esc(A.nome)}" autocomplete="off" enterkeyhint="done"></label><div class="op solta">${NOMES.map(n=>`<button data-am="nome" data-v="${n}" class="${n===A.nome?'on':''}">${n}</button>`).join('')}</div>
+    <div class="linha"><button class="sec" data-am="dup">Duplicar</button><button class="sec perigo" data-am="exclui">Excluir</button></div>`;
+  e.style.left=Math.max(10,Math.min((b?.left||12)-6,innerWidth-e.offsetWidth-10))+'px';e.style.top=(b?.bottom||60)+12+'px';}
+function poeNome(){const n=$('nomeamb')?.value.trim();if(n&&n!==A.nome){marca();A.nome=n;}}
+function fechaMenu(){if(!menuA)return;poeNome();menuA=excluiA=false;$('menuamb').hidden=true;$('menuamb').innerHTML='';tudo();}
+$('menuamb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.am;
+  if(k==='nome'){$('nomeamb').value=b.dataset.v;return fechaMenu();}
+  if(k==='exclui'){poeNome();excluiA=true;topo();return desenhaMenu();}
+  if(k==='mantem'){excluiA=false;return desenhaMenu();}
+  if(k==='exclui2'){const n=A.nome;menuA=excluiA=false;$('menuamb').hidden=true;$('menuamb').innerHTML='';M.ambs.splice(iA,1);if(!M.ambs.length)M.ambs.push(novoAmb('Cozinha'));vaiAmb(Math.min(iA,M.ambs.length-1));if(!A.chains.length)tool='parede';tudo();return avisa(`${n} foi excluído da medição.`);}
+  if(k==='dup'){fechaMenu();const n=JSON.parse(JSON.stringify(A));n.id=id();n.nome=A.nome+' (cópia)';n.fotos=[];n.cotas=n.cotas.filter(c=>c.v!=='foto');n.pts.forEach(p=>{delete p.foto;});M.ambs.splice(iA+1,0,n);vaiAmb(iA+1);}});
+$('menuamb').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nomeamb'){e.preventDefault();fechaMenu();}else if(e.key==='Escape')fechaMenu();});
+addEventListener('pointerdown',e=>{if(menuA&&!e.target.closest('#menuamb,#ambs .on')){e.stopPropagation();fechaMenu();}},true);
+$('ambs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i===String(iA)&&!verLista&&!verFotos)return abreMenu();guardaBuf();geral=false;if(b.dataset.i==='+'){M.ambs.push(novoAmb('Ambiente '+(M.ambs.length+1)));tool='parede';vaiAmb(M.ambs.length-1);return abreMenu();}vaiAmb(+b.dataset.i);});
 $('cliente').addEventListener('input',e=>{M.cliente=e.target.value;salva();});
 $('desfaz').onclick=()=>{buf=null;if(passado.length){futuro.push(JSON.stringify(A));trocaA(passado.pop());tudo();}};
 $('refaz').onclick=()=>{buf=null;if(futuro.length){passado.push(JSON.stringify(A));trocaA(futuro.pop());tudo();}};

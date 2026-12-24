@@ -13,8 +13,8 @@ O aplicativo não manda nada para nenhum servidor.
 2. Toque em Compartilhar e em Adicionar à Tela de Início.
 3. Abra pelo ícone **Medição** uma vez, ainda com internet. Dali em diante ele abre sem sinal.
 
-Para levar uma medição ao computador ou ao Drive: abra o cartão do ambiente e toque em **Salvar o arquivo da medição**.
-O mesmo arquivo abre de novo no aplicativo, em **Medições > Abrir um arquivo**.
+Para tirar uma medição do iPad, toque no botão do alto à direita e escolha **PDF** (para o lojista, o cliente ou quem continua o
+trabalho) ou **Arquivo da medição** (para os geradores). Esse segundo arquivo abre de novo no aplicativo, em **Medições > Abrir um arquivo**.
 
 ## Como o código está dividido
 
@@ -28,7 +28,8 @@ O mesmo arquivo abre de novo no aplicativo, em **Medições > Abrir um arquivo**
 | `js/desenho.js`, `js/cotas.js`, `js/elevacao.js`, `js/vista3d.js` | planta, cotas livres, parede de frente e perspectiva |
 | `js/toque.js` | caneta, dedo e mouse |
 | `js/cartao.js`, `js/topo.js` | cartões e barras |
-| `js/escrita.js`, `js/rede.js` | escrita à mão vira número (treino em `treino/`) |
+| `js/escrita.js`, `js/rede.js` | escrita à mão vira número e aprende a letra de quem usa (treino em `treino/`) |
+| `js/pdf.js`, `js/relatorio.js`, `js/fontepdf.js` | PDF da medição, feito no aparelho |
 | `js/fotos.js`, `js/guarda.js`, `js/lista.js` | fotos, gravação no aparelho, lista de medições |
 | `js/instala.js`, `sw.js` | uso sem sinal e versão nova |
 
@@ -39,6 +40,7 @@ Medida digitada nunca muda sozinha. Medida que falta sai como "medir", nunca est
 ```bash
 python3 ferramentas/versao.py    # sem isto, quem já instalou não recebe a mudança
 python3 testes/sem_sinal.py      # abre, mede, salva e atualiza sem rede
+python3 testes/pdf.py           # PDF de medições difíceis
 python3 testes/fuzz.py 10        # uso aleatório, à procura de falha
 ```
 

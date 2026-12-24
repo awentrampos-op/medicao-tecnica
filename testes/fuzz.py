@@ -30,14 +30,17 @@ def roda(p,sem):
             elif k<.5: a=pt();log.append(['toque',a]);pg.mouse.click(*a)
             elif k<.7:
                 v=r.choice(['0','1','12','600','850','1200','2500','3000','90','45,5','','999999']);log.append(['digita',v]);pg.evaluate("v=>{if(document.getElementById('tec').classList.contains('on')){tecla('Limpar');for(const c of v)tecla(c);tecla('OK');}}",v)
-            elif k<.86: log.append(['cartao',pg.evaluate("s=>{const l=[...document.querySelectorAll('#painel:not([hidden]) button')].filter(b=>!['baixa','copia','renomeia','nomeia','delamb2'].includes(b.dataset.ac)&&!b.closest('#tec'));if(!l.length)return null;const b=l[Math.floor(s*l.length)];const t=b.dataset.ac||b.dataset.campo||b.textContent.slice(0,20);b.click();return t;}",r.random())])
+            elif k<.86: log.append(['cartao',pg.evaluate("s=>{const l=[...document.querySelectorAll('#painel:not([hidden]) button')].filter(b=>!['baixa','pdf','renomeia'].includes(b.dataset.ac)&&!b.closest('#tec'));if(!l.length)return null;const b=l[Math.floor(s*l.length)];const t=b.dataset.ac||b.dataset.campo||b.textContent.slice(0,20);b.click();return t;}",r.random())])
             elif k<.93: log.append(['desfaz']);j=pg.evaluate("JSON.stringify(A)");pg.evaluate("(()=>{for(let i=0;i<%d;i++)$('desfaz').click()})()"%r.randint(1,4))
             elif k<.97: log.append(['vista',pg.evaluate("s=>{const l=[...document.querySelectorAll('#vistas:not([hidden]) button')];if(!l.length)return;const b=l[Math.floor(s*l.length)];b.click();return b.textContent;}",r.random())])
+            elif k<.98: log.append(['menu',pg.evaluate("s=>{abreMenu();const l=[...document.querySelectorAll('#menuamb button')];const b=l[Math.floor(s*l.length)],t=b.textContent;b.click();if(excluiA&&s*97%1<.5)document.querySelector('[data-am=exclui2]').click();fechaMenu();if(M.ambs.length>4)M.ambs.length=4;return t;}",r.random())])
             else: log.append(['refaz']);pg.evaluate("$('refaz').click()")
             ruim,f=pg.evaluate(CONFERE)
         except Exception as e: er.append('EXC '+str(e)[:300]);ruim,f=[],None
         if er or ruim: print('semente',sem,'passo',i,'\n  ',er[:2],ruim[:4],'\n  ',log[-6:]);b.close();return False,None
         if f and f.get('volta') and i%8==0: fichas.append(f)
+    n=pg.evaluate("async()=>{try{const b=await montaPdf();return b?b.size:0;}catch(e){return e.stack;}}")
+    if isinstance(n,str): print('semente',sem,'PDF:',n);b.close();return False,None
     b.close();return True,fichas
 with sync_playwright() as p:
     ok=0;tot=[]

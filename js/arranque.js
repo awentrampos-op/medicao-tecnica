@@ -7,5 +7,6 @@ function lados_(){for(const c of A.chains){const d=direita(c);if(c.dir!==undefin
 const mede=()=>{const b=cv.parentElement.getBoundingClientRect(),n=W===0;if(b.width===W&&b.height===H)return;const c=n?null:U(W/2,H/2);W=b.width;H=b.height;const r=devicePixelRatio||1;cv.width=W*r;cv.height=H*r;if(n)enquadra();else{V.x=c[0]-W/2/V.s;V.y=c[1]+H/2/V.s;if(foto)enquadra();}desenha();};
 const ro=new ResizeObserver(mede);addEventListener('load',()=>{ro.observe(cv.parentElement);document.fonts?.ready.then(redesenha);});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({M,iA,mid}));
-addEventListener('load',async()=>{tudo();await abre;try{await iniciaLista(hot?.data);}catch{}pronto=true;tudo();mostraNuvem();});
+$('ensinaL').onclick=abreLetra;
+addEventListener('load',async()=>{tudo();await abre;try{await carregaLetra();}catch{letra_={};}try{await iniciaLista(hot?.data);}catch{}pronto=true;tudo();mostraNuvem();});
 window._med={ficha,estado:()=>({M,A,sel,V}),S,tela:()=>[W,H]};

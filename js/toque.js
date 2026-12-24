@@ -1,12 +1,19 @@
 "use strict";
 /* ---------------- toque, caneta e mouse ---------------- */
-const dedos=new Map();let caneta=false,pin=null,ini=null;
+const dedos=new Map(),quem=new Map();let caneta=false,pin=null,ini=null;
+/* depois que a caneta aparece uma vez neste aparelho, a mão apoiada não desenha mais */
+try{caneta=localStorage.getItem('medicao-caneta')==='1';}catch{}
+const usaCaneta=()=>{if(!caneta){caneta=true;try{localStorage.setItem('medicao-caneta','1');}catch{}}};
+for(const t of['touchstart','touchmove'])$('cv').addEventListener(t,e=>e.preventDefault(),{passive:false});
 const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top];};
 const mundo=p=>foto?UF(...p):U(...p);
 /* o Safari às vezes devolve a lista vazia: nesse caso vale o próprio evento */
 const juntos=e=>{const l=e.getCoalescedEvents?.();return l&&l.length?l:[e];};
 const tintasDaqui=()=>foto?foto.inks:elev?(achaSeg(elev).s.inks??=[]):A.inks;
-cv.addEventListener('pointerdown',e=>{e.preventDefault();if(document.activeElement?.blur)document.activeElement.blur();const p=pos(e);if(e.pointerType==='pen')caneta=true;if(e.pointerType==='touch'&&traco?.pen)return;cv.setPointerCapture(e.pointerId);dedos.set(e.pointerId,p);
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(document.activeElement?.blur)document.activeElement.blur();const p=pos(e);if(e.pointerType==='touch'&&[...quem.values()].includes('pen'))return;
+  /* a mão encostou antes da ponta: solta a mão e começa pela caneta */
+  if(e.pointerType==='pen'){usaCaneta();if(dedos.size&&!arr){dedos.clear();quem.clear();pin=null;ini=null;traco=null;}}
+  cv.setPointerCapture(e.pointerId);dedos.set(e.pointerId,p);quem.set(e.pointerId,e.pointerType);
   if(dedos.size===2){traco=null;ini=null;const[a,b]=[...dedos.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};return;}
   if(dedos.size>2)return;ini={p,mov:false,pan:(e.pointerType==='touch'&&caneta)||e.button===1||tool==='sel'};
   ini.alca=alcaEm(p);if(ini.alca)ini.pan=false;
@@ -23,7 +30,7 @@ cv.addEventListener('pointermove',e=>{if(!dedos.has(e.pointerId))return;const p=
   if(traco?.ps){for(const k of juntos(e))traco.ps.push(mundo(pos(k)));}
   else if(traco?.seg){const f=traco.seg.f,t=(m[0]-f.a[0])*f.u[0]+(m[1]-f.a[1])*f.u[1],k=(m[0]-f.a[0])*f.n[0]+(m[1]-f.a[1])*f.n[1];const gr=n=>Math.round(n/10)*10,im=n=>n<120?0:n>f.L-120?f.L:gr(n);let a=im(Math.min(traco.seg.t,t)),b=im(Math.max(traco.seg.t,t));traco.v={a,b,p:Math.max(50,gr(k))};traco.ret=ret(f,a,b-a,0,traco.v.p);}
   else if(tool==='borracha')apaga(m);redesenha();});
-const solta=e=>{if(!dedos.has(e.pointerId))return;dedos.delete(e.pointerId);if(pin){if(arr)soltaAlca();if(!dedos.size)pin=null;ini=null;traco=null;return redesenha();}
+const solta=e=>{if(!dedos.has(e.pointerId))return;dedos.delete(e.pointerId);quem.delete(e.pointerId);if(pin){if(arr)soltaAlca();if(!dedos.size)pin=null;ini=null;traco=null;return redesenha();}
   if(!ini)return;const t=traco,i=ini,p=mundo(pos(e));traco=null;ini=null;if(arr){soltaAlca();return tudo();}if(e.type==='pointercancel')return redesenha();
   if(i.alca&&!i.mov)return tocaAlca(i.alca);if(i.obj&&i.mov){fi=Math.max(0,campos().findIndex(f=>!f.o&&valor(f.k)==null));return tudo();}
   if(t?.cota){if(i.mov&&dist((foto?SF:S)(t.a.p),(foto?SF:S)(t.b.p))>14)criaCota(t.a,t.b);else{const k=cotaEm(i.p);if(k)escolhe({t:'cota',id:k.id});else avisa('Risque de um ponto ao outro do que você quer cotar.');}return tudo();}

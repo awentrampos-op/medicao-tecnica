@@ -37,7 +37,7 @@ function painel(){
   if(!aberto){$('tec').classList.remove('on');return;}
   if(foto&&!o)h=cab('Foto').replace(X_,'')+`<p class="rot">Qual parede aparece aqui?</p>${segs().length?chips(foto.seg):'<p>Desenhe as paredes primeiro para ligar a foto a uma delas.</p>'}<p style="margin-top:12px">Esquerda e direita são de quem olha de frente para a parede.</p><button class="sec" data-ac="delfoto">Apagar a foto</button>`;
   else if(!sel&&!geral&&tool==='itens')h=catalogo();
-  else if(!sel){h=`<div class="cab"><h2>${esc(A.nome)}</h2><button data-ac="renomeia" aria-label="Mudar o nome do ambiente" style="margin:0">${ic('<path d="m4 20 1-4.500L15.500 5 19 8.500 8.500 19z"/>')}</button>${X_}</div>`;if(renomeando)h+=op('nomeia',['Cozinha','Lavanderia','Banheiro','Quarto','Sala','Closet','Escritório','Área gourmet'].map(n=>[n,n]),A.nome,'solta');if(renomeando)h+=`<input id="nomeamb" value="${esc(A.nome)}" aria-label="Nome do ambiente" autocomplete="off">`;}
+  else if(!sel){h=`<div class="cab"><h2>${esc(A.nome)}</h2><button data-ac="renomeia" aria-label="Mudar o nome do ambiente" style="margin:0">${ic('<path d="m4 20 1-4.500L15.500 5 19 8.500 8.500 19z"/>')}</button>${X_}</div>`;}
   else if(sel.t==='canto'){const d=donoCanto(),n=d.c.segs.length,a=anguloCanto();h=cab(d.e?`Canto da ${NEL[d.e.tipo].toLowerCase()}`:'Canto da parede')+`<p>${d.e?'Entre os lados '+letra((sel.i-1+n)%n)+' e '+letra(sel.i%n)+'. ':''}${d.e||a==null?'Arraste o canto no desenho para mudar o formato.':'Para conferir o esquadro, marque 600 mm numa parede e 800 mm na outra e meça a diagonal entre as marcas. Em 90 graus ela dá 1000.'}${a!=null&&!campos().length?` O ângulo está em ${String(Math.round(a*10)/10).replace('.',',')} graus.`:''}</p>`;}
   else if(sel.t==='it')h=cartaoItem(o,at);
   else if(sel.t==='cota')h=cab(o.nome||'Cota')+`<label class="tx"><span>O que está sendo medido</span><input data-tx="nome" value="${esc(o.nome)}" placeholder="Ex.: vão da geladeira" autocomplete="off"></label>`;
@@ -49,7 +49,7 @@ function painel(){
     +(!o.seg||trocaP?`<p class="rot">Em qual parede?</p>${chips(o.seg)}`:frente(o.seg,at));dep=op('canto',CANTO,o.canto)+op('piso',[['n','Sai da parede'],['s','Sai do piso']],o.piso?'s':'n');}
   else if(sel.t==='ab')h=cab(o.tipo.startsWith('Janela')?'Janela':'Porta')+op('tipo',[['Janela Deslizante','De correr'],['Janela Basculante','Basculante'],['Porta de Giro','Porta'],['Porta Correr Alum 2P','P. correr']],o.tipo)+frente(o.seg,at),dep=op('canto',CANTO,o.canto);
   else h=cab(ehFuro(o)?o.tipo:'Cuba ou tanque')+op('tipo',[...(A.els.find(e=>e.id===o.pedra)?.tipo==='pedra'?[['Cuba Retagular','Cuba'],['Cuba Dupla','Dupla'],['Tanque','Tanque']]:[]),['Recorte','Recorte'],['Furo redondo','Furo']],o.tipo),dep=op('canto',CANTO,o.canto);
-  const mostra=!(foto&&!o)&&!renomeando&&l.length>0&&!(!sel&&!geral&&tool==='itens');
+  const mostra=!(foto&&!o)&&l.length>0&&!(!sel&&!geral&&tool==='itens');
   if(mostra)h+=`<div class="campos">${l.map((f,i)=>{const v=valor(f.k),n=v==null?null:String(Math.round(v*10)/10).replace('.',',');return i===fi&&(sel||tocouCampo||A.pd==null)?`<label class="campo on"><span>${f.l}</span><input id="val" inputmode="none" autocomplete="off" placeholder="medir" aria-label="${esc(f.l)}, em milímetros" value="${esc(buf!==null?buf:n??'')}"></label>`:`<button class="campo" data-campo="${i}"><span>${f.l}</span><b class="${n===null?f.o?'opc':'nada':''}">${n===null?f.o?'opcional':'medir':(deConta(f.k)?'<i>pela conta</i> ':'')+esc(n)}</b></button>`;}).join('')}</div>`;h+=dep;if(sel?.t==='it')h+=(o.seg?op('canto',CANTO,o.canto):'')+textosItem(o);
   const bt=(ac,d,n,on='')=>`<button class="sec ${on}" data-ac="${ac}">${ic(d)}${n}</button>`,FR='<path d="M4 4h16v16H4zM4 15h16M9 15v5M15 15v5"/>';
   if(o&&o.seg&&!elev&&!foto&&['pt','ab','it'].includes(sel.t))h+=`<div class="linha pe forma">${bt('frente',FR,'Ver de frente')}</div>`;
@@ -58,12 +58,13 @@ function painel(){
   else if(o)h+=`<div class="linha pe">${sel.t==='pt'?'<button class="sec" data-ac="outro">Outro ao lado</button>':''}${sel.t==='seg'&&achaSeg(sel.id).c.segs.length===1?'<button class="sec" data-ac="flip">Inverter o lado</button>':''}<button class="sec" data-ac="del">Apagar</button></div>`;
   if(mostra&&!sel&&(geral||tool!=='itens')){const p=pend(),d=desvios();h+=A.chains.length?`<h2 style="margin:20px 0 4px">${p.length?`Falta medir ${p.length}`:'Tudo medido'}</h2>${p.map((x,i)=>`<button class="pend" data-pend="${i}">${esc(x.txt)}</button>`).join('')||'<p>Nenhuma medida ficou para trás neste ambiente.</p>'}${d.length?`<h2 style="margin:20px 0 4px">Vale conferir</h2>${d.map((x,i)=>`<button class="pend ${x.grave?'grave':'leve'}" data-desvio="${i}">${esc(x.txt)}</button>`).join('')}`:''}`:'';
     h+=`<label class="tx"><span>Observações do ambiente</span><textarea data-tx="obs" rows="3" placeholder="O que não cabe em medida">${esc(A.obs)}</textarea></label>
-    <div class="linha pe"><button class="acao" data-ac="baixa">Salvar o arquivo da medição</button></div><p id="estado" style="margin:10px 0 0">${esc(estado)}</p>
-    <div class="linha pe forma"><button class="sec" data-ac="dupamb">Duplicar ambiente</button>${apagaAmb?'<button class="sec perigo" data-ac="delamb2">Apagar de vez</button><button class="sec" data-ac="delambn">Manter</button>':'<button class="sec" data-ac="delamb">Apagar ambiente</button>'}</div>`;}
+    <h2 style="margin:22px 0 2px">Salvar</h2>${M.ambs.length>1?op('soeste',[['n','Todos no PDF'],['s','Só '+A.nome]],soEste?'s':'n'):''}
+    <button class="salva" data-ac="pdf">${ic('<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12.500h6M9 16h6"/>')}<span><b>PDF</b>Para o lojista, o cliente ou quem vai continuar o trabalho</span></button>
+    <button class="salva" data-ac="baixa">${ic('<path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 20h14"/>')}<span><b>Arquivo da medição</b>Para os geradores de paredes e de cadernos</span></button><p id="estado" style="margin:10px 0 0">${esc(estado)}</p>`;}
   const rola=I.scrollTop;I.innerHTML=h;I.scrollTop=era?0:rola;/* no cartão do ambiente a lista do que falta vem primeiro: o quadro só abre quando se toca numa medida */
   const dig=mostra&&(!!sel||tocouCampo||at==='pd'&&A.pd==null);$('tec').classList.toggle('on',dig);if(dig)poeQuadro();{const c=I.querySelector('.campo.on');if(c){const a=c.getBoundingClientRect(),b=I.getBoundingClientRect();if(a.bottom>b.bottom-6)I.scrollTop+=a.bottom-b.bottom+10;else if(a.top<b.top)I.scrollTop-=b.top-a.top+10;}}
-  if(renomeando){const n=$('nomeamb');n.focus();n.select();n.onkeydown=e=>{if(e.key==='Enter')n.blur();};n.onblur=()=>{renomeando=false;if(n.value.trim()){marca();A.nome=n.value.trim();}tudo();};}}
-let trocaP=false,maisTipos=false,renomeando=false,estado='',grupoIt=0,buscaIt='',apagaAmb=false,tocouCampo=false;
+}
+let trocaP=false,maisTipos=false,estado='',grupoIt=0,buscaIt='',soEste=false,tocouCampo=false;
 /* ---- itens do local ---- */
 const semAcento=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const tamIt=o=>{const c=ct(o),v=c.red?[o.larg]:[o.larg,o.alt,o.prof];return v.every(x=>x==null)?'sem medida':(c.red?'Ø ':'')+v.map(x=>x==null?'?':pf(x)).join(' × ');};
@@ -86,16 +87,14 @@ $('info').addEventListener('click',async e=>{const b=e.target.closest('button');
   const a=b.dataset.ac;if(!a)return;
   if(a==='frente'){const s=sel,v=s.t==='seg'?s.id:o.seg;vaiFrente(v);sel=s;return tudo();}
   if(a==='maismed'){guardaBuf();maisMed=!maisMed;const l=campos();fi=maisMed?Math.max(0,l.findIndex(f=>['lenB','hE'].includes(f.k))):0;return tudo();}
-  if(a==='delamb'||a==='delambn'){apagaAmb=a==='delamb';return painel();}
-  if(a==='delamb2'){apagaAmb=false;M.ambs.splice(iA,1);if(!M.ambs.length)M.ambs.push(novoAmb('Cozinha'));vaiAmb(Math.max(0,iA-1));return;}
-  if(a==='dupamb'){guardaBuf();const n=JSON.parse(JSON.stringify(A));n.id=id();n.nome=A.nome+' (cópia)';n.fotos=[];n.pts.forEach(p=>{delete p.foto;});M.ambs.splice(iA+1,0,n);return vaiAmb(iA+1);}
+  if(a==='soeste'){soEste=v==='s';return painel();}
+  if(a==='pdf')return exportaPdf();
   if(a==='solist'){marca();const n=novoItem(armado);escolhe({t:'it',id:n.id});return tudo();}
   if(a==='coloca'){colocando=o.id;armado=o.tipo;tool='itens';sel=null;elev=null;return tudo();}
-  if(a==='nomeia'){marca();A.nome=v;renomeando=false;return tudo();}
   if(a==='fecha'){tocouCampo=false;if(tool==='itens'&&!sel){tool='sel';armado=null;}guardaBuf();sel=null;geral=false;queueMicrotask(mostraSel);return tudo();}
   if(a==='trocap'){trocaP=true;return painel();}
   if(a==='mais'){maisTipos=true;return painel();}
-  if(a==='renomeia'){renomeando=true;return painel();}
+  if(a==='renomeia')return abreMenu();
   if(a==='baixa'||a==='copia')return exporta(a);
   if(a==='mexe'){guardaBuf();tool='sel';return tudo();}
   guardaBuf();marca();
