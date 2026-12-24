@@ -4,7 +4,7 @@ let bd=null;const abre=new Promise(r=>{try{const q=indexedDB.open('medicao-tecni
 const guarda=(k,v)=>new Promise(r=>{if(!bd)return r(false);try{const t=bd.transaction('k','readwrite');t.objectStore('k').put(v,k);t.oncomplete=()=>r(true);t.onerror=t.onabort=()=>r(false);}catch{r(false);}});
 const le=k=>new Promise(r=>{if(!bd)return r();try{const q=bd.transaction('k').objectStore('k').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r();}catch{r();}});
 let ts=0,pronto=false;const jaSalva=()=>{if(pronto)gravaLocal();};addEventListener('pagehide',jaSalva);document.addEventListener('visibilitychange',()=>document.hidden&&jaSalva());
-function salva(){if(!pronto||ts)return;ts=setTimeout(async()=>{ts=0;if(!await gravaLocal()){estado='Atenção: este navegador não está guardando a medição.';const e=$('estado');if(e)e.textContent=estado;}else mostraNuvem();},400);}
+function salva(){if(!pronto||ts)return;M.data||=dataMed();ts=setTimeout(async()=>{ts=0;if(!await gravaLocal()){estado='Atenção: este navegador não está guardando a medição.';const e=$('estado');if(e)e.textContent=estado;}else mostraNuvem();},400);}
 let down=null;try{window.claude?.use?.('downloads').then(d=>{down=d;});}catch{}
 /* ---- arquivo da medição ----
    Um arquivo só: os geradores leem a parte `ambientes`; este aplicativo abre de novo a partir de `app`. */

@@ -160,3 +160,4 @@ html{touch-action:manipulation}
 @media (min-width:601px) and (max-width:900px){#quadro{height:min(400px,32vh)}}
 /* o título e o fechar continuam à vista quando o cartão rola */
 #info>.cab:first-child{position:sticky;top:-14px;z-index:2;background:var(--cartao);margin:-14px -16px 0;padding:10px 16px 4px}
+.capa{display:grid;grid-template-columns:1fr 172px;gap:10px;margin-bottom:4px}.capa input{height:46px}

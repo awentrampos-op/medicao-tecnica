@@ -16,12 +16,12 @@ with sync_playwright() as p:
     assert pdf('vazio') is None
     pg.evaluate("exemplo()");time.sleep(.3);x=pdf('exemplo');assert '1395' in x and '2355' in x and 'Falta medir' in x
     # cliente com símbolo, vários ambientes, muitos pontos e fotos
-    pg.evaluate("""async()=>{M.cliente='João & Mária Ćosić 🙂 (apto 12)';const c=document.createElement('canvas');c.width=1600;c.height=1200;const k=c.getContext('2d');k.fillStyle='#c9c2b4';k.fillRect(0,0,1600,1200);k.fillStyle='#8a8375';k.fillRect(200,300,700,700);const d=c.toDataURL('image/jpeg',.8);
+    pg.evaluate("""async()=>{M.loja='Loja Modelo de Móveis Planejados do Litoral e Região Metropolitana Ltda';M.data='2026-12-24';M.cliente='João & Mária Ćosić 🙂 (apto 12)';const c=document.createElement('canvas');c.width=1600;c.height=1200;const k=c.getContext('2d');k.fillStyle='#c9c2b4';k.fillRect(0,0,1600,1200);k.fillStyle='#8a8375';k.fillRect(200,300,700,700);const d=c.toDataURL('image/jpeg',.8);
       for(const[i,s]of[['ift1',A.chains[0].segs[1].id],['ift2',null],['ift3',null]]){A.fotos.push({id:i,seg:s,inks:[],w:1600,h:1200});poeImg(i,d);}
       A.pts[0].foto='ift1';A.pts[0].fx=.4;A.pts[0].fy=.5;A.cotas.push({id:'ck1',v:'foto',foto:'ift1',a:[.1,.2],b:[.6,.2],ra:null,rb:null,val:1234,nome:''});
       const s=A.pts[2].seg;for(let i=0;i<26;i++)A.pts.push({id:'ipx'+i,tipo:TPT[i%TPT.length],seg:s,canto:i%2?'D':'E',dist:40+i*30,alt:200+i*70,piso:false,af:null});A.obs='Porteiro pede aviso antes. '.repeat(40);
       const n=JSON.parse(JSON.stringify(A));n.id='iamb2';n.nome='Área gourmet com nome bem comprido para testar';n.fotos=[];n.obs='';M.ambs.push(n);M.ambs.push(novoAmb('Vazio'));tudo();}""");time.sleep(.6)
-    x=pdf('dificil');assert 'João' in x and '1234' in x and 'Área gourmet' in x and 'continuação' in x;x=pdf('so_um',True);assert 'Área gourmet' not in x
+    x=pdf('dificil');assert '24/12/2026' in x and 'Loja Modelo' in x and 'BONETTO' in x.replace(' ','');assert 'João' in x and '1234' in x and 'Área gourmet' in x and 'continuação' in x;x=pdf('so_um',True);assert 'Área gourmet' not in x
     # sala fechada fora de esquadro
     pg.evaluate("""()=>{M={cliente:'Torta',ambs:[novoAmb('Sala')]};iA=0;A=M.ambs[0];A.pd=2700;const s=(l,a)=>({id:id(),len:l,ang:a,tipo:'parede',med:true});A.chains=[{id:id(),x:0,y:0,closed:true,segs:[s(3000,90),s(4000,0),s(3040,-90),s(4005,180)]}];tudo();}""");x=pdf('torta');assert 'fora de esquadro' in x
     assert not er,er;b.close();print('PDF certo em todos os casos')

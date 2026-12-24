@@ -61,8 +61,8 @@ function montaFicha(D,real){
   return F;}
 /* O arquivo da medição inteira: uma ficha por ambiente para os geradores, e a cópia fiel para abrir de novo aqui. */
 const FORMATO='medicao-boneto';
-async function pacote(comFotos=true){const a0=A,s0=sel,F=[];try{sel=null;for(const a of M.ambs){A=a;esquadraTudo();let f;try{f=ficha();}catch(e){f={cliente:(M.cliente||'').trim(),ambiente:a.nome,avisos:['Não consegui montar a ficha deste ambiente. O desenho está salvo no arquivo: abra no aplicativo e confira.']};}F.push(f.volta?f:{...f,vazio:true});}}finally{A=a0;sel=s0;}
+async function pacote(comFotos=true){M.data||=dataMed();const a0=A,s0=sel,F=[];try{sel=null;for(const a of M.ambs){A=a;esquadraTudo();let f;try{f=ficha();}catch(e){f={cliente:(M.cliente||'').trim(),ambiente:a.nome,avisos:['Não consegui montar a ficha deste ambiente. O desenho está salvo no arquivo: abra no aplicativo e confira.']};}F.push(f.volta?f:{...f,vazio:true});}}finally{A=a0;sel=s0;}
   const fotos={};if(comFotos)for(const f of M.ambs.flatMap(a=>a.fotos)){const d=await le('foto:'+f.id);if(d)fotos[f.id]=d;}
-  return{formato:FORMATO,versao:2,cliente:(M.cliente||'').trim(),quando:new Date().toISOString(),ambientes:F,app:M,...(Object.keys(fotos).length?{fotos}:{})};}
+  return{formato:FORMATO,versao:2,cliente:(M.cliente||'').trim(),loja:(M.loja||'').trim(),data:M.data,quando:new Date().toISOString(),ambientes:F,app:M,...(Object.keys(fotos).length?{fotos}:{})};}
 function cubaRet(a){const f=face(a.seg),e=A.els.find(x=>x.id===a.pedra);if(!f||!e)return null;if(a.tipo==='Furo redondo'){const d=a.larg||100,t=a.dist==null?a.t:daEsq(f,a.canto,a.dist),k=a.frente??a.k??e.p/2;return{q:ret(f,t-d/2,d,k-d/2,k+d/2),f,e};}const l=a.larg||(ehFuro(a)?300:450),p=a.prof||(ehFuro(a)?300:350),p1=a.par&&a.frente!=null?a.frente+p:(e.p||0)-((a.par?null:a.frente)??(a.k!=null?e.p-a.k-p/2:Math.max(0,(e.p-p)/2))),t=a.dist==null?a.t-l/2:daEsq(f,a.canto,a.dist,l);return{q:ret(f,t,l,p1-p,p1),f,e};}
 

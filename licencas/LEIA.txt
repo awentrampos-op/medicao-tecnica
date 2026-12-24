@@ -1,4 +1,5 @@
 js/poligonos.js  polygon-clipping 0.15.7, Mike Fogel e colaboradores, licença MIT. https://github.com/mfogel/polygon-clipping
 fontes/InstrumentSans.woff2  Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans), SIL Open Font License 1.1. https://openfontlicense.org
 js/rede.js  pesos treinados com o que está em treino/: MNIST (Yann LeCun e Corinna Cortes, CC BY-SA 3.0), traços por fórmula e letras manuscritas do Google Fonts (SIL OFL 1.1, Apache 2.0). Nenhuma fonte é distribuída aqui.
-js/fontepdf.js  Instrument Sans em dois pesos, mesma licença acima.
+js/fontepdf.js  letras do PDF, todas SIL Open Font License 1.1: Instrument Sans (acima), Montserrat (The Montserrat Project Authors, https://github.com/JulietaUla/Montserrat) e Open Sans (The Open Sans Project Authors, https://github.com/googlefonts/opensans).
+A marca Bonetto Operações, desenhada em js/relatorio.js, é da Bonetto e não faz parte de nenhuma licença livre.

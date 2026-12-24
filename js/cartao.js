@@ -59,6 +59,7 @@ function painel(){
   if(mostra&&!sel&&(geral||tool!=='itens')){const p=pend(),d=desvios();h+=A.chains.length?`<h2 style="margin:20px 0 4px">${p.length?`Falta medir ${p.length}`:'Tudo medido'}</h2>${p.map((x,i)=>`<button class="pend" data-pend="${i}">${esc(x.txt)}</button>`).join('')||'<p>Nenhuma medida ficou para trás neste ambiente.</p>'}${d.length?`<h2 style="margin:20px 0 4px">Vale conferir</h2>${d.map((x,i)=>`<button class="pend ${x.grave?'grave':'leve'}" data-desvio="${i}">${esc(x.txt)}</button>`).join('')}`:''}`:'';
     h+=`<label class="tx"><span>Observações do ambiente</span><textarea data-tx="obs" rows="3" placeholder="O que não cabe em medida">${esc(A.obs)}</textarea></label>
     <h2 style="margin:22px 0 2px">Salvar</h2>${M.ambs.length>1?op('soeste',[['n','Todos no PDF'],['s','Só '+A.nome]],soEste?'s':'n'):''}
+    <div class="capa"><label class="tx"><span>Loja, na capa do PDF</span><input data-med="loja" list="lojas" value="${esc(M.loja||'')}" autocomplete="off"></label><label class="tx"><span>Data da medição</span><input data-med="data" type="date" value="${esc(M.data||dataMed())}"></label></div><datalist id="lojas">${[...new Set(lista.map(m=>m.loja).filter(Boolean))].map(l=>`<option value="${esc(l)}"></option>`).join('')}</datalist>
     <button class="salva" data-ac="pdf">${ic('<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12.500h6M9 16h6"/>')}<span><b>PDF</b>Para o lojista, o cliente ou quem vai continuar o trabalho</span></button>
     <button class="salva" data-ac="baixa">${ic('<path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 20h14"/>')}<span><b>Arquivo da medição</b>Para os geradores de paredes e de cadernos</span></button><p id="estado" style="margin:10px 0 0">${esc(estado)}</p>`;}
   const rola=I.scrollTop;I.innerHTML=h;I.scrollTop=era?0:rola;/* no cartão do ambiente a lista do que falta vem primeiro: o quadro só abre quando se toca numa medida */
@@ -110,7 +111,7 @@ $('info').addEventListener('click',async e=>{const b=e.target.closest('button');
   tudo();});
 let colocando=null;
 $('info').addEventListener('focusin',e=>{if(e.target.dataset.tx)marca();});
-$('info').addEventListener('input',e=>{const k=e.target.dataset.tx;if(k){(sel?obj(sel):A)[k]=e.target.value;redesenha();salva();}else if(e.target.id==='buscait'){buscaIt=e.target.value;$('chipsit').innerHTML=chipsIt();$('grupos').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===grupoIt&&!buscaIt));}});
+$('info').addEventListener('input',e=>{const m=e.target.dataset.med;if(m){M[m]=e.target.value;return salva();}const k=e.target.dataset.tx;if(k){(sel?obj(sel):A)[k]=e.target.value;redesenha();salva();}else if(e.target.id==='buscait'){buscaIt=e.target.value;$('chipsit').innerHTML=chipsIt();$('grupos').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===grupoIt&&!buscaIt));}});
 $('info').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.tx&&e.target.tagName==='INPUT')e.target.blur();});
 $('info').addEventListener('change',e=>{if(e.target.dataset.ac==='tipo'){marca();obj(sel).tipo=e.target.value;if(/Esgoto/.test(e.target.value)&&obj(sel).dist==null)obj(sel).piso=true;tudo();}});
 function del(){if(sel.t!=='seg'){A[LST[sel.t]]=A[LST[sel.t]].filter(o=>o.id!==sel.id);if(sel.t==='el')A.cubas=A.cubas.filter(c=>c.pedra!==sel.id);if(sel.t==='cota')esquadraTudo();sel=null;return;}

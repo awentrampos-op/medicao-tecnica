@@ -4,9 +4,11 @@
 let lista=[],mid=null,verLista=false,nuvem=null,arqs=null,enviando=false,tEnvio=0,erroNuvem='',remotas=[];
 const novaVersao=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const itemDe=i=>lista.find(m=>m.mid===i),vazia=m=>!m.cliente&&!m.ambs.some(a=>a.chains.length||a.inks.length||a.fotos.length||a.pts.length);
+/* dia em que a medição começou: vem do próprio código dela */
+const dataMed=()=>{let t=parseInt((mid||'').slice(1,9),36);if(!(t>1.7e12&&t<=Date.now()+864e5))t=Date.now();const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;};
 let ultimo='';
 async function gravaLocal(){const j=JSON.stringify(M);if(j===ultimo)return true;if(vazia(M)&&!itemDe(mid))return true;let it=itemDe(mid);if(!it){it={mid};lista.unshift(it);}
-  Object.assign(it,{cliente:M.cliente,ambs:M.ambs.map(a=>a.nome),fotos:M.ambs.reduce((t,a)=>t+a.fotos.length,0),falta:faltaTudo(M),quando:Date.now(),versao:novaVersao()});
+  Object.assign(it,{cliente:M.cliente,loja:M.loja||'',ambs:M.ambs.map(a=>a.nome),fotos:M.ambs.reduce((t,a)=>t+a.fotos.length,0),falta:faltaTudo(M),quando:Date.now(),versao:novaVersao()});
   const r=await guardaVarios([['med:'+mid,j],['lista',lista],['aberta',mid]]);if(r){ultimo=j;agendaEnvio(6000);}return r;}
 const guardaVarios=l=>new Promise(r=>{if(!bd)return r(false);try{const t=bd.transaction('k','readwrite'),o=t.objectStore('k');for(const[k,v]of l)v===undefined?o.delete(k):o.put(v,k);t.oncomplete=()=>r(true);t.onerror=t.onabort=()=>r(false);}catch{r(false);}});
 function faltaTudo(m){const a=A,s=sel;let n=0;try{sel=null;for(const x of m.ambs){A=x;n+=pend().length;}}finally{A=a;sel=s;}return n;}
