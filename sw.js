@@ -1,7 +1,7 @@
 "use strict";
 /* Guarda o aplicativo inteiro no aparelho para ele abrir sem sinal.
    VERSAO e ARQUIVOS são escritos por ferramentas/versao.py: rode depois de qualquer mudança. */
-const VERSAO = "7c38eaaed5";
+const VERSAO = "06a150f3cd";
 const ARQUIVOS = [
   "./",
   "index.html",
@@ -29,6 +29,7 @@ const ARQUIVOS = [
   "js/itens.js",
   "js/lista.js",
   "js/modelo.js",
+  "js/obra.js",
   "js/pdf.js",
   "js/poligonos.js",
   "js/rede.js",

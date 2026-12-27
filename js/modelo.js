@@ -88,7 +88,7 @@ const seta=o=>o.canto==='D'?'até o canto direito':'até o canto esquerdo';
 function campos(){
   if(!sel)return[c_('pd','Pé-direito'),...(A.els.some(e=>e.tipo==='pedra')?[c_('S','S, saia da pedra'),c_('H','H, altura da pedra'),c_('F','F, rodabanca')]:[]),c_('esp','Espessura das paredes')];
   const o=obj(sel);if(!o)return[];
-  if(sel.t==='seg'){const l=[c_('len','Comprimento')];if(!orto(nomDe(o)))l.push(c_('h','Na horizontal',{o:1}),c_('v','Na vertical',{o:1}));if(o.tipo==='mureta')l.push(c_('alt','Altura da mureta'),c_('esp','Espessura',{o:1}));if(maisMed&&o.tipo!=='vão')l.push(c_('lenB','Comprimento rente ao piso',{o:1}),c_('lenT','Comprimento rente ao teto',{o:1}),c_('prumo','Fora de prumo, do piso ao teto',{o:1}),c_('barr','Barriga da parede',{o:1}),c_('pdE','Pé-direito na ponta esquerda',{o:1}),c_('pdD','Pé-direito na ponta direita',{o:1}));return l;}
+  if(sel.t==='seg'){const l=[c_('len','Comprimento')];if(!orto(nomDe(o)))l.push(c_('h','Na horizontal',{o:1}),c_('v','Na vertical',{o:1}));if(o.tipo==='mureta')l.push(c_('alt','Altura da mureta'),c_('esp','Espessura',{o:1}));if(o.rod&&o.tipo!=='vão')l.push(c_('rodH','Altura do rodapé'),c_('rodE','Espessura do rodapé',{o:1}));if(maisMed&&o.tipo!=='vão')l.push(c_('lenB','Comprimento rente ao piso',{o:1}),c_('lenT','Comprimento rente ao teto',{o:1}),c_('prumo','Fora de prumo, do piso ao teto',{o:1}),c_('barr','Barriga da parede',{o:1}),c_('pdE','Pé-direito na ponta esquerda',{o:1}),c_('pdD','Pé-direito na ponta direita',{o:1}));return l;}
   if(sel.t==='canto'){const d=donoCanto();return d&&!d.e&&(d.c.closed||sel.i>0&&sel.i<d.c.segs.length)?[c_('ed','Diagonal entre as duas marcas',{o:1}),c_('ea',`Marca na parede ${nSeg(d.c.segs[(sel.i-1+d.c.segs.length)%d.c.segs.length].id)}`,{o:1}),c_('eb',`Marca na parede ${nSeg(d.c.segs[sel.i%d.c.segs.length].id)}`,{o:1}),c_('ang','Ângulo, em graus',{o:1})]:[];}
   if(sel.t==='it')return camposIt(o);
   if(sel.t==='cota')return[c_('val','Medida')];
@@ -108,7 +108,7 @@ const deConta=k=>{const o=sel&&obj(sel);return sel?.t==='seg'?k==='len'&&!!o.cal
 function grava(k,n){const o=sel?obj(sel):A;if(!o)return;marca();
   if(sel?.t==='canto'){const s=segCanto();if(!s)return;if(k==='ang'){delete s.ed;if(n>5&&n<355&&n!==180)medeCanto(n);else if(n==null){delete s.esq;esquadraTudo();}return;}
     if(!(n>0)){delete s[k];if(k==='ed'){delete s.esq;esquadraTudo();}return;}s[k]=n;const a=s.ea??600,b=s.eb??800,d=s.ed;if(d>0){const c=(a*a+b*b-d*d)/(2*a*b);if(Math.abs(c)>=1)return avisa('Essa diagonal não fecha com as duas marcas. Confira.');const g=Math.acos(c)/R;medeCanto(interno(donoCanto().c,sel.i,nomDe)>180?360-g:g);}return;}
-  if(['c','p','larg','prof','alt','pd','S','H'].includes(k)&&n!=null&&!(n>0))return avisa('Essa medida precisa ser maior que zero.');
+  if(['c','p','larg','prof','alt','pd','S','H','rodH','rodE'].includes(k)&&n!=null&&!(n>0))return avisa('Essa medida precisa ser maior que zero.');
   if(sel?.t==='cota'){o.val=n>0?n:null;esquadraTudo();return;}
   if(sel?.t==='el'&&/^l\d/.test(k)){const l=o.forma.segs[k.slice(1)];if(n>0){l.len=n;l.med=true;l.calc=false;}else l.med=l.calc=false;const era=o.forma.segs.map(s=>orto(s.ang));acerta(o);const i=o.forma.segs.findIndex((s,j)=>era[j]&&!orto(s.ang));if(i>=0)avisa(`O lado ${letra(i)} ficou inclinado para as medidas fecharem. Confira.`);return;}
   if(sel?.t==='el'&&k==='k0'){if(n>=0)o.forma.y+=n-(o.k0||0);return acerta(o);}
@@ -146,15 +146,16 @@ function pend(){const p=[],ad=(txt,s)=>p.push({txt,s});
   if(A.els.some(e=>e.tipo==='pedra'&&!((e.S||A.S)&&(e.H||A.H))))ad('Pedra sem S ou H',null);
   A.els.forEach(e=>{const s={t:'el',id:e.id},nm=NEL[e.tipo];if(e.forma){const l=lados(e).filter(z=>!z.s.med).map(z=>letra(z.i));if(l.length)ad(`${nm}: falta o lado ${l.join(', ')}`,s);else{const d=folga(e.forma.segs,[0,0]);if(d>2)ad(`${nm}: os lados não fecham (${Math.round(d)} mm)`,s);}}
     if(['c','p','de'].some(k=>!e.ok?.[k]))ad(e.forma?`${nm} sem a distância até o canto`:`${nm} com medida só do desenho`,s);if(e.tipo!=='pedra'&&!e.alt)ad(`${nm} sem altura`,s);});
-  A.pts.forEach((q,i)=>{const s={t:'pt',id:q.id},f=q.seg&&face(q.seg);if(!f)ad(`Ponto ${i+1} sem parede`,s);else if(achaSeg(q.seg).s.tipo==='vão')ad(`Ponto ${i+1} está num vão sem parede`,s);else if(faltaPt(q))ad(`Ponto ${i+1} (${NPT[q.tipo]||q.tipo}) sem medida`,s);else if(q.dist>f.L)ad(`Ponto ${i+1} passa do fim da parede`,s);});
+  A.pts.forEach((q,i)=>{const s={t:'pt',id:q.id},f=q.seg&&face(q.seg);if(!f)ad(`Ponto ${i+1} sem parede`,s);else if(achaSeg(q.seg).s.tipo==='vão')ad(`Ponto ${i+1} está num vão sem parede`,s);else if(faltaPt(q))ad(`Ponto ${i+1} (${nomePt(q.tipo)}) sem medida`,s);else if(q.dist>f.L)ad(`Ponto ${i+1} passa do fim da parede`,s);});
   A.abs.forEach(a=>{const s={t:'ab',id:a.id},f=face(a.seg);if(a.dist==null||!a.larg||!a.alt)ad(`${a.tipo.split(' ')[0]} sem medida`,s);else if(f&&a.dist+a.larg>f.L)ad(`${a.tipo.split(' ')[0]} passa do fim da parede`,s);});
   A.cubas.forEach(a=>{if(faltaCuba(a))ad(`${ehFuro(a)?a.tipo:'Cuba'} sem medida`,{t:'cuba',id:a.id});else{const z=cubaRet(a);if(z&&z.q.some(q=>{const m=soma(soma([0,0],z.q[0],.5),z.q[2],.5);return!dentroPoli(elRet(z.e),soma(soma([0,0],q,.98),m,.02));}))ad(`${ehFuro(a)?a.tipo:'Cuba'} passa da borda da ${NEL[z.e.tipo].toLowerCase()}`,{t:'cuba',id:a.id});}});
   A.itens.forEach(o=>{const f=faltaIt(o);if(f.length)ad(`${nomeIt(o)}: falta ${f.join(', ')}`,{t:'it',id:o.id});});
   A.cotas.forEach((k,i)=>{if(!(k.val>0))ad(`${k.nome||`Cota ${i+1}`} sem a medida`,{t:'cota',id:k.id});});
+  p.push(...faltaObra());
   return p;}
 const NEL={pedra:'Pedra',viga:'Viga',base:'Base'};
-const TPT=['Tomada Dupla (4x2)','Tomada Única (4x2)','Tomada Dupla (4x4)','Espera p/ Água Fria','Espera p/ Água Quente','Espera p/ Esgoto','Espera p/ Gás','Interruptor Único Vertical (4x2)','Interruptor Duplo (4x2)','Espera p/ Registro de Água','Saída p/ Cabo de Televisão','Espelho Cego'];
-const NPT={'Tomada Dupla (4x2)':'Tomada dupla','Tomada Única (4x2)':'Tomada única','Tomada Dupla (4x4)':'Tomada 4x4','Espera p/ Água Fria':'Água fria','Espera p/ Água Quente':'Água quente','Espera p/ Esgoto':'Esgoto','Espera p/ Gás':'Gás','Interruptor Único Vertical (4x2)':'Interruptor','Interruptor Duplo (4x2)':'Interruptor duplo','Espera p/ Registro de Água':'Registro','Saída p/ Cabo de Televisão':'TV','Espelho Cego':'Espelho cego'};
-const CPT=t=>/Água Quente/.test(t)?'#cf4a17':/Água|Registro/.test(t)?'#1f6fd0':/Esgoto/.test(t)?'#7a4a1c':/Gás/.test(t)?'#a87400':'#c22a21';
+const TPT=['Tomada Dupla (4x2)','Tomada Única (4x2)','Tomada Dupla (4x4)','Espera p/ Água Fria','Espera p/ Água Quente','Espera p/ Esgoto','Espera p/ Gás','Interruptor Único Vertical (4x2)','Interruptor Duplo (4x2)','Espera p/ Registro de Água','Saída p/ Cabo de Televisão','Espelho Cego','Ponto de Rede Único (4x2)','Ponto de Rede Duplo (4x4)','Interruptor Quádruplo (4x4)'];
+const NPT={'Espera p/ Água Fria':'Água fria','Espera p/ Água Quente':'Água quente','Espera p/ Esgoto':'Esgoto','Espera p/ Gás':'Gás','Espera p/ Registro de Água':'Registro','Saída p/ Cabo de Televisão':'TV','Espelho Cego':'Espelho cego'};
+const CPT=t=>/Água Quente/.test(t)?'#cf4a17':/Água|Registro/.test(t)?'#1f6fd0':/Esgoto/.test(t)?'#7a4a1c':/Gás/.test(t)?'#a87400':/Rede/.test(t)?'#1c8a3e':'#c22a21';
 
 const faltaCuba=a=>['larg','prof','dist','frente'].some(k=>a[k]==null&&!(k==='prof'&&a.tipo==='Furo redondo'));

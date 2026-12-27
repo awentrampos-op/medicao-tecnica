@@ -21,6 +21,14 @@ const GRUPOS=[
   ['filtro','Filtro',{l:120,a:300,p:120,b:1200,d:'fica'}],
   ['pressurizador','Pressurizador',{l:250,a:250,p:250,b:300,t:1,d:'fica'}],
   ['medidor-gas','Registro ou medidor de gás',{l:200,a:300,p:150,b:900,d:'fica'}]]],
+ ['Luz e elétrica',[
+  ['quadro','Quadro de luz',{l:300,a:400,p:80,b:1500,d:'fica',q:'larg alt base'}],
+  ['lum-linear','Luminária linear',{l:1200,a:40,p:50,v:'teto',c:1,af:1000,d:'fica',q:'larg prof af',gira:1}],
+  ['lum-circular','Luminária circular',{l:200,a:40,p:200,v:'teto',c:1,red:1,af:1000,d:'fica',q:'larg af'}],
+  ['lum-quadrada','Luminária quadrada',{l:300,a:40,p:300,v:'teto',c:1,af:1000,d:'fica',q:'larg prof af'}],
+  ['luminaria','Pendente ou lustre',{l:300,a:300,p:300,v:'teto',c:1,red:1,af:1000,d:'fica',q:'af'}],
+  ['tomada-pt','Tomada',{pt:'Tomada Dupla (4x2)'}],['interruptor-pt','Interruptor',{pt:'Interruptor Único Vertical (4x2)'}],['rede-pt','Ponto de rede (dados)',{pt:'Ponto de Rede Único (4x2)'}],
+  ['interfone','Interfone',{l:90,a:210,p:60,b:1400,d:'fica',q:'base'}]]],
  ['Eletros',[
   ['geladeira','Geladeira',{l:700,a:1800,p:700,b:0,t:1,d:'novo',q:'larg alt prof'}],
   ['side','Geladeira duas portas (side by side)',{l:910,a:1790,p:750,b:0,t:1,d:'novo',q:'larg alt prof'}],
@@ -68,7 +76,7 @@ const GRUPOS=[
   ['bide','Bidê',{l:360,a:400,p:560,b:0,c:1,d:'fica'}],
   ['box','Box',{l:900,a:1900,p:900,b:0,d:'fica',q:'larg alt prof'}],
   ['ralo','Ralo',{l:100,a:5,p:100,b:0,c:1,red:1,af:300,d:'fica',q:'af'}],
-  ['ralo-linear','Ralo linear',{l:700,a:5,p:70,b:0,c:1,af:300,d:'fica',q:'larg af'}],
+  ['ralo-linear','Ralo linear',{l:700,a:5,p:70,b:0,c:1,af:300,d:'fica',q:'larg af',gira:1}],
   ['espelho','Espelho',{l:800,a:900,p:10,b:1000,d:'fica',q:'larg alt base'}],
   ['chuveiro','Chuveiro',{l:200,a:100,p:350,b:2100,c:1,t:1,d:'fica',q:'base'}],
   ['ducha','Ducha higiênica',{l:80,a:200,p:80,b:600,c:1,d:'fica',q:'base'}],
@@ -81,14 +89,11 @@ const GRUPOS=[
   ['ar','Ar-condicionado',{l:800,a:290,p:210,b:2150,t:1,d:'fica',q:'larg alt prof base'}],
   ['ar-janela','Ar-condicionado de janela',{l:560,a:380,p:300,b:1800,t:1,d:'fica',q:'larg alt prof base'}],
   ['condensadora','Condensadora',{l:800,a:550,p:300,b:0,d:'fica',q:'larg alt prof'}],
-  ['luminaria','Luminária ou pendente',{l:300,a:300,p:300,v:'teto',c:1,red:1,af:1000,d:'fica',q:'af'}],
   ['sanca','Sanca ou forro rebaixado',{l:1500,a:150,p:500,v:'teto',d:'fica',q:'larg alt prof'}],
   ['exaustor','Exaustor',{l:200,a:200,p:120,b:2000,c:1,t:1,d:'fica',q:'larg base'}],
   ['cortina','Cortina ou persiana',{l:1500,a:2300,p:150,b:100,d:'fica',q:'larg alt prof'}]]],
  ['Obra',[
   ['pilar','Pilar ou shaft vertical',{l:300,a:0,p:300,b:0,d:'fica',q:'larg prof'}],
-  ['quadro','Quadro de luz',{l:300,a:400,p:80,b:1500,d:'fica',q:'larg alt base'}],
-  ['interfone','Interfone',{l:90,a:210,p:60,b:1400,d:'fica',q:'base'}],
   ['degrau','Degrau ou desnível no piso',{l:800,a:150,p:300,b:0,d:'fica',q:'larg alt prof'}],
   ['guarnicao','Guarnição da porta (por onde o móvel entra)',{l:820,a:2100,p:20,b:0,d:'fica',q:'larg alt'}],
   ['obra','Outro item',{l:400,a:400,p:300,b:0,d:'fica',q:'larg alt prof'}]]]];
@@ -102,7 +107,7 @@ function itCaixa(o){const f=o.seg&&face(o.seg);if(!f)return null;const c=ct(o),p
   t0=o.dist==null?(o.d?.t??f.L/2)-w/2:daEsq(f,o.canto,o.dist-(c.c?w/2:0),w),af=vd(o,'af',c.c?c.af??p/2:0),k0=c.c?af-p/2:af,z0=c.v==='teto'&&o.base==null&&o.d?.base==null?pd-h:vd(o,'base',c.b==='pedra'?A.H||900:c.b||0);
   return{f,t0,t1:t0+w,k0,k1:k0+p,z0,z1:z0+h,w,p,h,c};}
 const itRet=o=>{const b=itCaixa(o);return b&&ret(b.f,b.t0,b.w,b.k0,b.k1);};
-const camposIt=o=>{const c=ct(o),q=c.q.split(' '),x=k=>q.includes(k)?{}:{o:1},l=[c_('larg',c.red?'Diâmetro':'Largura',x('larg'))];if(!c.red||c.v||c.k==='caneco')l.push(c_('alt','Altura',x('alt')));if(!c.red)l.push(c_('prof','Profundidade',x('prof')));
+const camposIt=o=>{const c=ct(o),q=c.q.split(' '),x=k=>q.includes(k)?{}:{o:1},l=[c_('larg',c.red?'Diâmetro':c.gira&&!o.gira?'Comprimento':'Largura',x('larg'))];if(!c.red||c.v||c.k==='caneco')l.push(c_('alt','Altura',x('alt')));if(!c.red)l.push(c_('prof',c.gira?o.gira?'Comprimento':'Largura':c.v==='teto'&&c.c?'Largura para dentro do ambiente':'Profundidade',x('prof')));
   if(c.v!=='teto')l.push(c_('base',c.c&&(c.k==='duto'||c.k==='exaustor')?'Altura do piso até embaixo':'Altura do piso até embaixo',x('base')));else l.push(c_('base','Do piso até embaixo dele',{o:1}));
   if(o.seg)l.push(c_('dist',`${c.c?'Do centro ':'Distância '}${seta(o)}`),c_('af',c.c?'Do centro até a parede':'Afastado da parede',x('af')));return l;};
 const faltaIt=o=>{if(o.dest==='sai')return[];const c=ct(o),n={larg:c.red?'diâmetro':'largura',alt:'altura',prof:'profundidade',base:'altura do piso',af:'distância da parede',dist:'posição'},q=c.q.split(' ').filter(k=>k&&(o.seg||!['base','af'].includes(k)));if(o.seg)q.push('dist');return q.filter(k=>o[k]==null).map(k=>n[k]);};

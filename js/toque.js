@@ -1,27 +1,31 @@
 "use strict";
 /* ---------------- toque, caneta e mouse ---------------- */
-const dedos=new Map(),quem=new Map();let caneta=false,pin=null,ini=null;
-/* depois que a caneta aparece uma vez neste aparelho, a mão apoiada não desenha mais */
-try{caneta=localStorage.getItem('medicao-caneta')==='1';}catch{}
-const usaCaneta=()=>{if(!caneta){caneta=true;try{localStorage.setItem('medicao-caneta','1');}catch{}}};
+const dedos=new Map(),quem=new Map();let pin=null,ini=null;
+/* O dedo faz tudo o que a caneta faz. Enquanto a caneta está na mão (usada há poucos segundos), o toque do dedo continua valendo e só o
+   arrasto muda: ele move a folha, para a mão apoiada não riscar. Contato largo é a palma e não conta. */
+let ultCaneta=-1e9;const usaCaneta=()=>{ultCaneta=performance.now();},canetaHa=ms=>performance.now()-ultCaneta<ms;
+const palma=e=>e.pointerType==='touch'&&Math.max(e.width||0,e.height||0)>90;
+const folga_=e=>e.pointerType==='touch'?14:7;
 for(const t of['touchstart','touchmove'])$('cv').addEventListener(t,e=>e.preventDefault(),{passive:false});
 const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top];};
 const mundo=p=>foto?UF(...p):U(...p);
 /* o Safari às vezes devolve a lista vazia: nesse caso vale o próprio evento */
 const juntos=e=>{const l=e.getCoalescedEvents?.();return l&&l.length?l:[e];};
 const tintasDaqui=()=>foto?foto.inks:elev?(achaSeg(elev).s.inks??=[]):A.inks;
-cv.addEventListener('pointerdown',e=>{e.preventDefault();if(document.activeElement?.blur)document.activeElement.blur();const p=pos(e);if(e.pointerType==='touch'&&[...quem.values()].includes('pen'))return;
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(document.activeElement?.blur)document.activeElement.blur();const p=pos(e);if(e.pointerType==='touch'&&([...quem.values()].includes('pen')||palma(e)||canetaHa(250)))return;
+  /* contato que o aparelho não avisou que terminou não pode travar os próximos */
+  if(e.isPrimary&&dedos.size&&!arr){dedos.clear();quem.clear();pin=null;ini=null;traco=null;}
   /* a mão encostou antes da ponta: solta a mão e começa pela caneta */
   if(e.pointerType==='pen'){usaCaneta();if(dedos.size&&!arr){dedos.clear();quem.clear();pin=null;ini=null;traco=null;}}
-  cv.setPointerCapture(e.pointerId);dedos.set(e.pointerId,p);quem.set(e.pointerId,e.pointerType);
+  try{cv.setPointerCapture(e.pointerId);}catch{}dedos.set(e.pointerId,p);quem.set(e.pointerId,e.pointerType);
   if(dedos.size===2){traco=null;ini=null;const[a,b]=[...dedos.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};return;}
-  if(dedos.size>2)return;ini={p,mov:false,pan:(e.pointerType==='touch'&&caneta)||e.button===1||tool==='sel'};
+  if(dedos.size>2)return;ini={p,mov:false,lim:folga_(e),t0:performance.now(),dedo:e.pointerType==='touch',pan:(e.pointerType==='touch'&&canetaHa(8000))||e.button===1||tool==='sel'};
   ini.alca=alcaEm(p);if(ini.alca)ini.pan=false;
   if(tool==='sel'&&!ini.alca&&!foto&&sel&&['pt','ab','it','cuba','el'].includes(sel.t)&&(sel.t!=='el'||elev||!obj(sel)?.forma)){const h=toca(mundo(p));if(h&&h.t===sel.t&&h.id===sel.id){ini.obj=preparaMover(mundo(p));if(ini.obj)ini.pan=false;}}
   const m=mundo(p);if(!ini.pan){if(tool==='cota')traco={cota:true,a:ima(m),b:ima(m),pen:e.pointerType==='pen'};else if(elev&&(tool==='abertura'||tool==='itens'&&armado&&!IT[armado].pt&&!IT[armado].cuba))traco={rz:true,a:gruda(m),b:gruda(m),pen:e.pointerType==='pen'};else if(tool==='caneta'||tool==='parede'&&!foto)traco={ps:[m],pen:e.pointerType==='pen'};else if(NEL[tool]&&!foto&&!elev)traco={de:m,seg:segPerto(m),rs:[m],pen:e.pointerType==='pen'};else if(tool==='borracha')apaga(m);}});
-cv.addEventListener('pointermove',e=>{if(!dedos.has(e.pointerId))return;const p=pos(e),v=dedos.get(e.pointerId);dedos.set(e.pointerId,p);
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='pen')usaCaneta();if(!dedos.has(e.pointerId))return;const p=pos(e),v=dedos.get(e.pointerId);dedos.set(e.pointerId,p);
   if(dedos.size===2&&pin){const[a,b]=[...dedos.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];zoom(d/pin.d,pin.m,m);pin={d,m};return redesenha();}
-  if(!ini)return;if(Math.hypot(p[0]-ini.p[0],p[1]-ini.p[1])>7)ini.mov=true;
+  if(!ini)return;if(Math.hypot(p[0]-ini.p[0],p[1]-ini.p[1])>ini.lim)ini.mov=true;
   if(ini.pan){if(ini.mov)mover(p[0]-v[0],p[1]-v[1]);return redesenha();}
   const m=mundo(p);if(ini.obj){if(ini.mov)moveObj(ini.obj,m);return redesenha();}
   if(traco?.cota){traco.b=ima(m,traco.a.p);return redesenha();}if(traco?.rz){traco.b=gruda(m);return redesenha();}
@@ -30,19 +34,19 @@ cv.addEventListener('pointermove',e=>{if(!dedos.has(e.pointerId))return;const p=
   if(traco?.ps){for(const k of juntos(e))traco.ps.push(mundo(pos(k)));}
   else if(traco?.seg){const f=traco.seg.f,t=(m[0]-f.a[0])*f.u[0]+(m[1]-f.a[1])*f.u[1],k=(m[0]-f.a[0])*f.n[0]+(m[1]-f.a[1])*f.n[1];const gr=n=>Math.round(n/10)*10,im=n=>n<120?0:n>f.L-120?f.L:gr(n);let a=im(Math.min(traco.seg.t,t)),b=im(Math.max(traco.seg.t,t));traco.v={a,b,p:Math.max(50,gr(k))};traco.ret=ret(f,a,b-a,0,traco.v.p);}
   else if(tool==='borracha')apaga(m);redesenha();});
-const solta=e=>{if(!dedos.has(e.pointerId))return;dedos.delete(e.pointerId);quem.delete(e.pointerId);if(pin){if(arr)soltaAlca();if(!dedos.size)pin=null;ini=null;traco=null;return redesenha();}
-  if(!ini)return;const t=traco,i=ini,p=mundo(pos(e));traco=null;ini=null;if(arr){soltaAlca();return tudo();}if(e.type==='pointercancel')return redesenha();
+const solta=e=>{if(e.pointerType==='pen')usaCaneta();if(!dedos.has(e.pointerId))return;dedos.delete(e.pointerId);quem.delete(e.pointerId);if(pin){if(arr)soltaAlca();if(!dedos.size)pin=null;ini=null;traco=null;return redesenha();}
+  if(!ini)return;const t=traco,i=ini,p=mundo(pos(e));traco=null;ini=null;if(arr){soltaAlca();return tudo();}if(e.type!=='pointerup')return redesenha();
   if(i.alca&&!i.mov)return tocaAlca(i.alca);if(i.obj&&i.mov){fi=Math.max(0,campos().findIndex(f=>!f.o&&valor(f.k)==null));return tudo();}
   if(t?.cota){if(i.mov&&dist((foto?SF:S)(t.a.p),(foto?SF:S)(t.b.p))>14)criaCota(t.a,t.b);else{const k=cotaEm(i.p);if(k)escolhe({t:'cota',id:k.id});else avisa('Risque de um ponto ao outro do que você quer cotar.');}return tudo();}
   if(t?.rz&&i.mov&&Math.abs(t.a[0]-t.b[0])*V.s>12&&Math.abs(t.a[1]-t.b[1])*V.s>12){criaNoRetangulo(t);return tudo();}
-  if(!i.mov&&!(tool==='caneta')){if(!i.pan||tool==='sel')toque(mundo(i.p));}
+  if(!i.mov&&!(tool==='caneta')){if(i.pan&&tool==='borracha')apaga(mundo(i.p));else if(!i.pan||tool==='sel'||i.dedo&&performance.now()-i.t0<700)toque(mundo(i.p));}
   else if(t?.ps){if(tool==='caneta'){marca();tintasDaqui().push({cor,ps:t.ps.map(q=>q.map(n=>+n.toFixed(1)))});}else if(t.livre)pecaTraco(t.rs);else{guardaBuf();tracoParede(t.ps);queueMicrotask(mostraSel);}}
   else if(t?.rs&&cortaPeca(t.rs)){}
   else if(t?.v&&t.v.b-t.v.a>=50){guardaBuf();marca();const f=t.seg.f,k=(t.v.a>f.L-t.v.b&&t.v.a>0)?'D':'E',o={id:id(),tipo:tool,seg:t.seg.sid,canto:k,de:k==='D'?f.L-t.v.b:t.v.a,c:t.v.b-t.v.a,p:t.v.p,alt:null,ok:{}};if(tool==='viga'&&A.els.some(x=>x.tipo==='viga'))o.alt=A.els.find(x=>x.tipo==='viga').alt;
     if(o.de===0)o.ok.de=true;A.els.push(o);escolhe({t:'el',id:o.id});}
   else if(t&&!t.seg&&NEL[tool]&&!t.rz)avisa(A.chains.length?'Comece o arrasto encostado numa parede.':'Desenhe as paredes primeiro.');
   tudo();};
-cv.addEventListener('pointerup',solta);cv.addEventListener('pointercancel',solta);
+cv.addEventListener('pointerup',solta);cv.addEventListener('pointercancel',solta);cv.addEventListener('lostpointercapture',solta);
 cv.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e);if(e.ctrlKey||Math.abs(e.deltaY)>=60&&!e.deltaX)zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),p,p);else mover(-e.deltaX,-e.deltaY);redesenha();},{passive:false});
 /* toque curto numa alça: canto abre o cartão do canto; lado escolhe a medida daquele lado */
 function tocaAlca(h){guardaBuf();if(h.t==='canto')sel={t:'canto',de:h.e?'e':'c',id:(h.e||h.c).id,i:h.i};else if(h.e){daForma(h.e);acerta(h.e);sel={t:'el',id:h.e.id};fi=Math.max(0,campos().findIndex(f=>f.k==='l'+h.i));return tudo();}else sel={t:'seg',id:h.c.segs[h.i].id};fi=0;geral=false;tudo();}
@@ -102,9 +106,9 @@ function poeArmado(m){const c=IT[armado],veio=colocando&&A.itens.find(o=>o.id===
 function toque(m){guardaBuf();const n=toca(m);
   if(tool==='itens'&&!foto){if(armado)return poeArmado(m);if(n)return escolhe(n),tudo();return avisa('Escolha na lista o que você quer colocar.');}
   if(tool==='ponto'){if(n?.t==='pt')return escolhe(n),tudo();const u=A.pts[A.pts.length-1];
-    if(foto){if(m[0]<0||m[1]<0||m[0]>foto.w||m[1]>foto.h)return;marca();const o={id:id(),tipo:u?.tipo||TPT[0],seg:foto.seg||null,canto:u?.foto===foto.id?u.canto:m[0]<foto.w/2?'E':'D',dist:null,alt:null,piso:false,af:null,foto:foto.id,fx:m[0]/foto.w,fy:m[1]/foto.h};A.pts.push(o);escolhe({t:'pt',id:o.id});return tudo();}
-    if(elev){const f=face(elev);if(m[0]<0||m[0]>f.L)return avisa('Toque dentro da parede.');marca();const o={id:id(),tipo:u?.tipo||TPT[0],seg:elev,canto:m[0]<f.L/2?'E':'D',dist:null,alt:null,piso:false,af:null,t:Math.round(m[0]/10)*10,d:{alt:Math.max(0,Math.round(m[1]/10)*10)}};A.pts.push(o);escolhe({t:'pt',id:o.id});return tudo();}
-    const s=segPerto(m);if(!s)return avisa('Toque em cima de uma parede para pôr o ponto.');marca();const o={id:id(),tipo:u?.tipo||TPT[0],seg:s.sid,canto:s.t<s.f.L/2?'E':'D',dist:null,alt:null,piso:false,af:null,t:s.t};A.pts.push(o);escolhe({t:'pt',id:o.id});return tudo();}
+    if(foto){if(m[0]<0||m[1]<0||m[0]>foto.w||m[1]>foto.h)return;marca();const o={id:id(),tipo:u?.tipo||TPT[0],ori:u?.ori,seg:foto.seg||null,canto:u?.foto===foto.id?u.canto:m[0]<foto.w/2?'E':'D',dist:null,alt:null,piso:false,af:null,foto:foto.id,fx:m[0]/foto.w,fy:m[1]/foto.h};A.pts.push(o);escolhe({t:'pt',id:o.id});return tudo();}
+    if(elev){const f=face(elev);if(m[0]<0||m[0]>f.L)return avisa('Toque dentro da parede.');marca();const o={id:id(),tipo:u?.tipo||TPT[0],ori:u?.ori,seg:elev,canto:m[0]<f.L/2?'E':'D',dist:null,alt:null,piso:false,af:null,t:Math.round(m[0]/10)*10,d:{alt:Math.max(0,Math.round(m[1]/10)*10)}};A.pts.push(o);escolhe({t:'pt',id:o.id});return tudo();}
+    const s=segPerto(m);if(!s)return avisa('Toque em cima de uma parede para pôr o ponto.');marca();const o={id:id(),tipo:u?.tipo||TPT[0],ori:u?.ori,seg:s.sid,canto:s.t<s.f.L/2?'E':'D',dist:null,alt:null,piso:false,af:null,t:s.t};A.pts.push(o);escolhe({t:'pt',id:o.id});return tudo();}
   if(foto)return escolhe(n),tudo();
   if(tool==='abertura'){if(n?.t==='ab')return escolhe(n),tudo();const s=elev?{f:face(elev),t:m[0],sid:elev}:segPerto(m);if(!s)return avisa('Toque na parede onde fica a janela ou a porta.');marca();const o={id:id(),tipo:'Janela Deslizante',seg:s.sid,canto:s.t<s.f.L/2?'E':'D',dist:null,larg:null,alt:null,peit:null,t:s.t};A.abs.push(o);escolhe({t:'ab',id:o.id});return tudo();}
   if(tool==='cuba'&&!elev){if(n?.t==='cuba')return escolhe(n),tudo();const s=pedraSob(m);if(!s)return avisa('Toque em cima da pedra onde fica a cuba.');marca();const o={id:id(),tipo:'Cuba Retagular',seg:s.e.seg,pedra:s.e.id,canto:s.t<s.f.L/2?'E':'D',dist:null,larg:null,prof:null,frente:null,t:s.t,...(s.e.forma?{par:true,k:s.k}:{})};A.cubas.push(o);escolhe({t:'cuba',id:o.id});return tudo();}

@@ -44,9 +44,9 @@ function montaFicha(D,real){
       else{const z=A.vigaRef==='pedra'?(A.H||0)+e.alt:e.alt;if(A.pd>z)poe({z,altura:A.pd-z});else F.avisos.push('Viga ficou de fora: falta o pé-direito ou a altura passa dele.');}}}
   if(G.length)F.geometrias=G;T.forEach(t=>delete t._d);
   if(E.length)F.elementos=E;
-  const P=[];A.pts.forEach((q,i)=>{const f=q.seg&&face(q.seg),nm=`Ponto ${i+1} (${NPT[q.tipo]||q.tipo})`;if(!f||faltaPt(q)||achaSeg(q.seg).s.tipo==='vão'){F.avisos.push(nm+' ficou de fora: falta medida ou parede.');return;}
-    P.push({tipo:q.tipo,trecho:nt[q.seg],distancia:daEsq(f,q.canto,q.dist),altura:q.alt,...(q.piso?{piso:true,afastamento:q.af||0}:{})});});if(P.length)F.pontos=P;
-  const B=[];A.abs.forEach(a=>{const f=face(a.seg);if(!f||a.dist==null||!a.larg||!a.alt||achaSeg(a.seg).s.tipo==='vão'){F.avisos.push(a.tipo+' ficou de fora: falta medida ou está num vão.');return;}B.push({tipo:a.tipo,trecho:nt[a.seg],distancia:daEsq(f,a.canto,a.dist,a.larg),largura:a.larg,altura:a.alt,peitoril:a.peit||0});});if(B.length)F.aberturas=B;
+  const P=[];A.pts.forEach((q,i)=>{const f=q.seg&&face(q.seg),nm=`Ponto ${i+1} (${nomePt(q.tipo)})`;if(!f||faltaPt(q)||achaSeg(q.seg).s.tipo==='vão'){F.avisos.push(nm+' ficou de fora: falta medida ou parede.');return;}
+    P.push({tipo:blocoPt(q.tipo),...(lePt(q.tipo)?{nome:nomePt(q.tipo),caixa:lePt(q.tipo).cx}:{}),...(deitada(q)?{orientacao:'horizontal'}:{}),trecho:nt[q.seg],distancia:daEsq(f,q.canto,q.dist),altura:q.alt,...(q.piso?{piso:true,afastamento:q.af||0}:{})});});if(P.length)F.pontos=P;
+  const B=[];A.abs.forEach(a=>{const f=face(a.seg);if(!f||a.dist==null||!a.larg||!a.alt||achaSeg(a.seg).s.tipo==='vão'){F.avisos.push(a.tipo+' ficou de fora: falta medida ou está num vão.');return;}B.push({tipo:a.tipo,trecho:nt[a.seg],distancia:daEsq(f,a.canto,a.dist,a.larg),largura:a.larg,altura:a.alt,peitoril:a.peit||0,...(ehGiro(a)?{dobradica:dobraD(a)?'direita':'esquerda',abre:abreFora(a)?'fora':'dentro'}:{})});});if(B.length)F.aberturas=B;
   const C=[];A.els.forEach(e=>{if(e.forma&&e.forma.segs.some(s=>!s.med))F.avisos.push(`${NEL[e.tipo]}: lado sem medida, entrou com o tamanho do desenho.`);});
   A.cubas.forEach(a=>{if(ehFuro(a)){if(faltaCuba(a))F.avisos.push(`${a.tipo} ficou de fora: falta medida.`);return;}const r=cubaRet(a),Hp=r&&(r.e.H||A.H);if(!r||!Hp||!(r.e.S||A.S)||faltaCuba(a)){F.avisos.push('Cuba ficou de fora: falta medida ou pedra.');return;}
     const xs=r.q.map(p=>p[0]),ys=r.q.map(p=>p[1]);C.push({tipo:a.tipo,recorte:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)].map(n=>+n.toFixed(1)),giro:((Math.round(Math.atan2(r.f.n[1],r.f.n[0])/R)+90)%360+360)%360,pedra:`Pedra peça ${grupo[r.e.id]}`,topo:Hp});});if(C.length)F.cubas=C;
@@ -56,6 +56,7 @@ function montaFicha(D,real){
     return{nome:nomeIt(o),tipo:o.tipo,grupo:c.gr,destino:o.dest,largura:n(o.larg),altura:n(o.alt),profundidade:c.red?n(o.larg):n(o.prof),base:n(o.base??(c.b===0&&!c.v?0:null)),...(c.red?{redondo:true}:{}),...(o.marca?{marca:o.marca}:{}),...(o.obs?{obs:o.obs}:{}),
       ...(b&&nt[o.seg]&&achaSeg(o.seg).s.tipo!=='vão'?{trecho:nt[o.seg],...(o.dist!=null?{distancia:n(b.t0)}:{}),afastamento:n(b.k0),centro:m.map(n)}:{}),falta:faltaIt(o)};});if(I.length)F.itens=I;
   if(D.length){F.desvios=D.map(d=>({grupo:d.g,grave:!!d.grave,texto:d.txt}));for(const d of D)if(d.g!=='instalacao')F.avisos.push(d.txt+'.');}
+  const O=fichaObra(nt);if(O)F.obra=O;
   const Q=A.cotas.filter(k=>k.val>0&&k.v!=='foto').map((k,i)=>{const[a,b]=pontasCota(k),e=k.v!=='planta';return{nome:k.nome||`Cota ${i+1}`,medida:k.val,vista:e?`parede ${nSeg(k.v)}`:'planta',de:a.map(n=>+n.toFixed(1)),ate:b.map(n=>+n.toFixed(1))};});if(Q.length)F.cotas=Q;
   const X=segs().filter(o=>['lenB','lenT','prumo','barr','pdE','pdD','esq'].some(k=>o.s[k]!=null)).map(({s})=>({trecho:nt[s.id],...(s.lenB?{comprimento_piso:s.lenB}:{}),...(s.lenT?{comprimento_teto:s.lenT}:{}),...(s.prumo?{prumo:s.prumoP==='f'?-s.prumo:s.prumo}:{}),...(s.barr?{barriga:s.barr}:{}),...(s.pdE?{pe_direito_esquerda:s.pdE}:{}),...(s.pdD?{pe_direito_direita:s.pdD}:{})})).filter(x=>Object.keys(x).length>1);if(X.length)F.desaprumos=X;
   return F;}

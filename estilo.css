@@ -82,7 +82,7 @@ label input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .op .on{background:#fff;color:var(--preto);font-weight:650;box-shadow:0 1px 3px #14141326}
 .op.solta{flex-wrap:wrap;background:none;padding:0;gap:6px}.op.solta button{flex:none;padding:0 12px;box-shadow:inset 0 0 0 1px #cfcdc5}.op.solta .on{background:var(--preto);color:#fff;box-shadow:none}
 .tipos{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:10px}
-.tipos button{padding:0;min-height:46px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--linha)}
+.tipos button{padding:4px 0 3px;min-height:52px;display:grid;place-items:center;gap:1px;box-shadow:inset 0 0 0 1px var(--linha);font-size:12px;line-height:1.1;font-weight:600;letter-spacing:-.01em}.tipos svg.i{width:22px;height:22px}
 .tipos .on{color:#fff!important;box-shadow:none}
 .rot{color:var(--tinta)!important;font-weight:600;margin:14px 0 0!important}
 .campo{display:flex;width:100%;flex:none;justify-content:space-between;align-items:center;gap:10px;min-height:46px;padding:0 12px;border-radius:0;border-bottom:1px solid var(--linha);text-align:left}
@@ -161,3 +161,9 @@ html{touch-action:manipulation}
 /* o título e o fechar continuam à vista quando o cartão rola */
 #info>.cab:first-child{position:sticky;top:-14px;z-index:2;background:var(--cartao);margin:-14px -16px 0;padding:10px 16px 4px}
 .capa{display:grid;grid-template-columns:1fr 172px;gap:10px;margin-bottom:4px}.capa input{height:46px}
+
+/* caixa do ponto elétrico: tamanho, quantos e em que posição */
+.caixas{display:flex;gap:6px}.caixas .op{margin-top:8px}.caixas .op:last-child{flex:1}.caixas .op button{padding:0 9px;min-width:34px}
+.cab .ondep{width:auto;padding:0 10px;margin:0;font-weight:600;background:var(--cinza)}
+/* o que o ambiente e a parede já têm */
+.obra{margin-top:12px;border-top:1px solid var(--linha);padding-top:4px}.par{display:flex;align-items:center;gap:10px;margin-top:8px}.par>span{flex:1;color:var(--apoio)}.par .op{margin:0;flex:0 0 58%}.par .op button{flex:1 1 0}.obra .sec{width:100%;margin-top:10px;min-height:44px}

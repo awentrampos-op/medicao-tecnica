@@ -9,8 +9,8 @@ function imprime(ctx,w,h,x={}){const e={g,W,H,V,VF,sel,foto,elev,tri,tool,traco,
 const mm=v=>v==null?'a medir':pf(v),de_=(v,x)=>v==null?'posição a medir':`${pf(v)} ${x}`,lado_=o=>`da ${o.canto==='D'?'direita':'esquerda'}`;
 /* o que há em cada parede, com as medidas escritas */
 function linhasDaParede(v){const l=[],ad=(n,t,x,c='#3d3d3a')=>l.push({n,t,x,c});
-  A.pts.forEach((p,i)=>{if(p.seg===v)ad(String(i+1),NPT[p.tipo]||p.tipo,[de_(p.dist,lado_(p)),`altura ${mm(p.alt)}`,...(p.piso?[`sai do piso, a ${mm(p.af)} da parede`]:[])],CPT(p.tipo));});
-  for(const a of A.abs)if(a.seg===v)ad('',{'Janela Deslizante':'Janela de correr','Janela Basculante':'Janela basculante','Porta de Giro':'Porta'}[a.tipo]||'Porta de correr',[de_(a.dist,lado_(a)),`${mm(a.larg)} × ${mm(a.alt)}`,...(a.tipo.startsWith('Janela')?[`peitoril ${mm(a.peit)}`]:[])]);
+  A.pts.forEach((p,i)=>{if(p.seg===v)ad(String(i+1),nomePt(p.tipo),[de_(p.dist,lado_(p)),`altura ${mm(p.alt)}`,...(caixaPt(p)?[caixaPt(p)]:[]),...(p.piso?[`sai do piso, a ${mm(p.af)} da parede`]:[])],CPT(p.tipo));});
+  for(const a of A.abs)if(a.seg===v)ad('',{'Janela Deslizante':'Janela de correr','Janela Basculante':'Janela basculante','Porta de Giro':'Porta'}[a.tipo]||'Porta de correr',[de_(a.dist,lado_(a)),`${mm(a.larg)} × ${mm(a.alt)}`,...(a.tipo.startsWith('Janela')?[`peitoril ${mm(a.peit)}`]:[]),...(ehGiro(a)?[textoPorta(a)]:[])]);
   for(const e of A.els)if(e.seg===v){const k=q=>mm(e.ok?.[q]?e[q]:null);ad('',NEL[e.tipo],[e.forma?`lados ${lados(e).map(z=>`${letra(z.i)} ${mm(z.s.med?z.s.len:null)}`).join(', ')}`:`${k('c')} × ${k('p')}`,...(e.ok?.de&&!e.de?['encostada no canto '+(e.canto==='D'?'direito':'esquerdo')]:[de_(e.ok?.de?e.de:null,lado_(e))]),e.tipo==='pedra'?`altura ${mm(e.H||A.H)}, saia ${mm(e.S||A.S)}`:e.tipo==='viga'?`${A.vigaRef==='pedra'?'vão até a pedra':'altura do piso'} ${mm(e.alt)}`:`altura ${mm(e.alt)}`]);
     for(const c of A.cubas)if(c.pedra===e.id)ad('',ehFuro(c)?c.tipo:c.tipo==='Tanque'?'Tanque':c.tipo==='Cuba Dupla'?'Cuba dupla':'Cuba',[c.tipo==='Furo redondo'?`Ø ${mm(c.larg)}`:`${mm(c.larg)} × ${mm(c.prof)}`,de_(c.dist,lado_(c)),`${mm(c.frente)} ${c.par||c.tipo==='Furo redondo'?'da parede':'da frente'}`]);}
   for(const o of A.itens)if(o.seg===v)ad('',nomeIt(o),[tamIt(o),...(o.dist==null?[]:[de_(o.dist,lado_(o))]),...(o.base>0?[`a ${mm(o.base)} do piso`]:[]),...(o.dest==='sai'?['vai sair']:o.dest==='novo'?['vai no móvel']:[])]);
@@ -39,15 +39,15 @@ async function montaPdf(soEste=false){
     folha=(titulo)=>{const p=pdf.pagina(PA.w,PA.h);c=new Papel(pdf,p);const ap=(s,w,z)=>{if(larg(s,z,650)<=w)return s;while(s&&larg(s+'…',z,650)>w)s=s.slice(0,-1);return s.trim()+'…';},q=ap(quem,260,10.5);let n=A.nome.toLocaleUpperCase('pt-BR');const lt=larg(titulo,10.5),lim=PA.w-2*m-larg(q,10.5,650)-lt-60;while(n&&largM(c,n,13,1.3)>lim)n=n.slice(0,-1);if(n.length<A.nome.length)n=n.trim()+'…';
       c.fillStyle=MARCA.fundo;c.beginPath();c.roundRect(m,m-6,PA.w-2*m,30,8);c.fill();escreveM(c,n,m+14,m+13.7,13,1.3,'#141413');t(titulo,m+14+largM(c,n,13,1.3)+12,m+13.4,10.5,450,'#5f5e59');if(q)t(q,PA.w-m-14,m+13.4,10.5,650,'#141413','right');y=m+36;return p;};
   try{for(const a of ambs){A=a;esquadraTudo();const n=segs();
-    if(n.length||a.inks.length){const p=folha('Planta'),dados=[['Pé-direito',mm(a.pd||null)],['Espessura das paredes',pf(a.esp||150)],...(a.els.some(e=>e.tipo==='pedra')?[['Altura da pedra',mm(a.H)],['Saia da pedra',mm(a.S)],...(a.F?[['Rodabanca',pf(a.F)]]:[])]:[])],k=.72,w=PA.w-2*m,h=PA.h-m-24-y-44;
+    if(n.length||a.inks.length){const p=folha('Planta'),dados=[['Pé-direito',mm(a.pd||null)],['Espessura das paredes',pf(a.esp||150)],...(a.piso!=null?[['Piso',a.piso?'colocado':'não tem']]:[]),...(a.forro!=null?[['Forro',a.forro?'tem':'não tem']]:[]),...(a.els.some(e=>e.tipo==='pedra')?[['Altura da pedra',mm(a.H)],['Saia da pedra',mm(a.S)],...(a.F?[['Rodabanca',pf(a.F)]]:[])]:[])],k=.72,w=PA.w-2*m,h=PA.h-m-24-y-44;
       const q=new Papel(pdf,p,m,y,k);q.save();q.beginPath();q.rect(0,0,w/k,h/k);q.clip();imprime(q,w/k,h/k);q.restore();
-      let x=m;const yy=PA.h-m-40;fio(m,yy-8,PA.w-m);for(const[r,v]of dados){t(r,x,yy+4,8.5,450,'#5f5e59');t(v,x,yy+19,13,650,v==='a medir'?'#7a4a05':'#141413');x+=Math.max(larg(r,8.5),larg(v,13,650))+30;}t('Medidas em milímetros',PA.w-m,yy+19,8.5,450,'#5f5e59','right');}
+      let x=m;const yy=PA.h-m-40;fio(m,yy-8,PA.w-m);for(const[r,v]of dados){t(r,x,yy+4,8.5,450,'#5f5e59');t(v,x,yy+19,13,650,v==='a medir'?'#7a4a05':'#141413');x+=Math.max(larg(r,8.5),larg(v,13,650))+30;}t(a.chains.some(k=>k.segs.some(s=>s.mat==='drywall'&&s.tipo!=='vão'))?'Medidas em milímetros. Parede branca: drywall':'Medidas em milímetros',PA.w-m,yy+19,8.5,450,'#5f5e59','right');}
     /* dente pequeno e vazio já está cotado na planta */
     const ps=n.filter(o=>o.s.tipo!=='vão'&&(o.s.len>=200||linhasDaParede(o.s.id).length)),cw=(PA.w-2*m-24)/2;
     for(let i=0;i<ps.length;i+=2){const p=folha(ps.length>1&&i+1<ps.length?`Paredes ${nSeg(ps[i].s.id)} e ${nSeg(ps[i+1].s.id)}, de frente`:`Parede ${nSeg(ps[i].s.id)}, de frente`),y0=y,fundo=PA.h-m-18;
-      ps.slice(i,i+2).forEach((o,j)=>{const x=m+j*(cw+24),v=o.s.id,z=8.6,la=linhasDaParede(v).map(r=>({...r,l:quebra_(r.x.join(', '),cw-132,z)})),extra=o.s.tipo==='mureta'?`mureta, altura ${mm(o.s.alt)}`:'';
+      ps.slice(i,i+2).forEach((o,j)=>{const x=m+j*(cw+24),v=o.s.id,z=8.6,la=linhasDaParede(v).map(r=>({...r,l:quebra_(r.x.join(', '),cw-132,z)})),extra=o.s.tipo==='mureta'?`mureta, altura ${mm(o.s.alt)}`:'',est=textoParede(o.s);
         const tot=la.reduce((s_,r)=>s_+r.l.length*11+5,0),hd=Math.max(200,Math.min(330,fundo-y0-18-tot-8)),k=.6;
-        t(`Parede ${nSeg(v)}`,x,y0+9,11.5,650);t([o.s.med?pf(o.s.len):'sem medida',extra].filter(Boolean).join(', '),x+larg(`Parede ${nSeg(v)}`,11.5,650)+8,y0+9,9.5,450,'#5f5e59');
+        t(`Parede ${nSeg(v)}`,x,y0+9,11.5,650);t([o.s.med?pf(o.s.len):'sem medida',extra,est].filter(Boolean).join(', '),x+larg(`Parede ${nSeg(v)}`,11.5,650)+8,y0+9,9.5,450,'#5f5e59');
         const q=new Papel(pdf,p,x,y0+16,k);q.save();q.beginPath();q.rect(0,0,cw/k,hd/k);q.clip();imprime(q,cw/k,hd/k,{elev:v});q.restore();
         let yy=y0+16+hd+12,sobra=0;fio(x,yy-9,x+cw);if(!la.length)t('Nada marcado nesta parede.',x,yy+3,z,450,'#5f5e59');
         la.forEach((r,ix)=>{const alt=r.l.length*11+5;if(yy+alt>fundo+4){sobra++;return;}if(r.n){c.fillStyle=r.c;c.beginPath();c.arc(x+6,yy,6,0,7);c.fill();t(r.n,x+6,yy+2.8,8,650,'#fff','center');}t(quebra_(r.t,108,z,650)[0],x+17,yy+3,z,650);r.l.forEach((s,k_)=>t(s,x+132,yy+3+k_*11,z,450,/medir/.test(s)?'#7a4a05':'#3d3d3a'));yy+=alt;fio(x,yy-9.5,x+cw,'#e4e2dc',.4);if(ix===la.length-1)return;});
@@ -55,7 +55,7 @@ async function montaPdf(soEste=false){
     /* conferência: o texto corre em duas colunas e abre folha nova quando enche */
     const blocos=[],ad=(h,l)=>l.length&&blocos.push([h,l]),pe=pend().map(x=>x.txt),dv=desvios();
     for(const[v,l]of a._resto||[])ad(`Parede ${nSeg(v)}, continuação`,l.map(r=>`${r.n?r.n+' ':''}${r.t}: ${r.x.join(', ')}`));delete a._resto;
-    ad(`Falta medir (${pe.length})`,pe);ad('Vale conferir na obra',dv.map(d=>[d.txt+'.',d.grave]));
+    ad(`Falta medir (${pe.length})`,pe);ad('Como está a obra',linhasObra());ad('Vale conferir na obra',dv.map(d=>[d.txt+'.',d.grave]));
     ad('O que existe no local',a.itens.map(o=>`${nomeIt(o)}: ${tamIt(o)}${o.seg?`, parede ${nSeg(o.seg)}`:', sem posição marcada'}${{sai:', vai sair',novo:', vai no móvel'}[o.dest]||', fica no lugar'}${o.marca?`. ${o.marca}`:''}${o.obs?`. ${o.obs}`:''}`));
     ad('Cotas livres',a.cotas.filter(k=>k.v!=='foto').map((k,i)=>`${k.nome||`Cota ${i+1}`}: ${mm(k.val)}, ${k.v==='planta'?'na planta':`na parede ${nSeg(k.v)}`}`));ad('Observações',a.obs?[a.obs]:[]);
     if(blocos.length){folha('Conferência');let col=0;const y0=y,fundo=PA.h-m-20,prox=()=>{if(++col>1){folha('Conferência, continuação');col=0;}y=y0;};

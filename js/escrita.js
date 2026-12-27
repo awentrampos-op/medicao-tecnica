@@ -73,9 +73,9 @@ function criaQuadro(cv,{aviso,escreveu,comeca}){const c=cv.getContext('2d'),Q={t
   cv.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType==='pen'){usaCaneta();
       /* a mão encostou antes da ponta: o risco da mão sai e a caneta assume */
       if(at!==null&&tp!=='pen'){Q.tr.pop();at=null;}}
-    if(e.pointerType==='touch'&&caneta||at!==null)return;try{cv.setPointerCapture(e.pointerId);}catch{}at=e.pointerId;tp=e.pointerType;comeca?.();Q.tr.push([pos(e)]);Q.risca();});
-  cv.addEventListener('pointermove',e=>{if(e.pointerId!==at)return;const s=Q.tr[Q.tr.length-1];for(const k of juntos(e)){const p=pos(k),u=s[s.length-1];if(Math.abs(p[0]-u[0])+Math.abs(p[1]-u[1])>.6)s.push(p);}Q.risca();});
-  const solta=e=>{if(e.pointerId!==at)return;at=null;escreveu?.();};for(const t of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(t,solta);return Q;}
+    if(e.pointerType==='touch'&&(palma(e)||canetaHa(1500))||at!==null&&!e.isPrimary)return;try{cv.setPointerCapture(e.pointerId);}catch{}at=e.pointerId;tp=e.pointerType;comeca?.();Q.tr.push([pos(e)]);Q.risca();});
+  cv.addEventListener('pointermove',e=>{if(e.pointerType==='pen')usaCaneta();if(e.pointerId!==at)return;const s=Q.tr[Q.tr.length-1];for(const k of juntos(e)){const p=pos(k),u=s[s.length-1];if(Math.abs(p[0]-u[0])+Math.abs(p[1]-u[1])>.6)s.push(p);}Q.risca();});
+  const solta=e=>{if(e.pointerType==='pen')usaCaneta();if(e.pointerId!==at)return;at=null;escreveu?.();};for(const t of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(t,solta);return Q;}
 
 /* ---- escrita dentro do cartão ---- */
 let escreve=true;try{escreve=localStorage.getItem('medicao-escreve')!=='0';}catch{}
