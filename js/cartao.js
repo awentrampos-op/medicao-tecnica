@@ -70,7 +70,7 @@ function painel(){
   else if(o)h+=`<div class="linha pe">${sel.t==='pt'||sel.t==='it'&&o.seg?'<button class="sec" data-ac="outro">Outro ao lado</button>':''}${sel.t==='it'&&o.seg&&ct(o).gira?'<button class="sec" data-ac="gira">Girar</button>':''}${sel.t==='seg'&&achaSeg(sel.id).c.segs.length===1?'<button class="sec" data-ac="flip">Inverter o lado</button>':''}<button class="sec" data-ac="del">Apagar</button></div>`;
   if(mostra&&!sel&&(geral||tool!=='itens')){const p=pend(),d=desvios();h+=A.chains.length?`<h2 style="margin:20px 0 4px">${p.length?`Falta medir ${p.length}`:'Tudo medido'}</h2>${p.map((x,i)=>`<button class="pend" data-pend="${i}">${esc(x.txt)}</button>`).join('')||'<p>Nenhuma medida ficou para trás neste ambiente.</p>'}${d.length?`<h2 style="margin:20px 0 4px">Vale conferir</h2>${d.map((x,i)=>`<button class="pend ${x.grave?'grave':'leve'}" data-desvio="${i}">${esc(x.txt)}</button>`).join('')}`:''}`:'';
     h+=`<label class="tx"><span>Observações do ambiente</span><textarea data-tx="obs" rows="3" placeholder="O que não cabe em medida">${esc(A.obs)}</textarea></label>
-    <h2 style="margin:22px 0 2px">Salvar</h2>${M.ambs.length>1?op('soeste',[['n','Todos no PDF'],['s','Só '+A.nome]],soEste?'s':'n'):''}
+    ${sis?`<button class="acao conclui" data-ac="conclui">${entregueEm(itemDe(mid))?'No card do cliente':naFila(itemDe(mid))?'Concluída, na fila':'Concluir medição'}</button><p style="margin:6px 0 0">${esc(M.projeto?`${M.projeto.cliente}${M.projeto.codigo?`, ${M.projeto.codigo}`:''}. ${SERVICO[M.projeto.servico]||SERVICO.medicao}.`:'Você escolhe o cliente na próxima tela.')}</p>`:''}<h2 style="margin:22px 0 2px">Salvar</h2>${M.ambs.length>1?op('soeste',[['n','Todos no PDF'],['s','Só '+A.nome]],soEste?'s':'n'):''}
     <div class="capa"><label class="tx"><span>Loja, na capa do PDF</span><input data-med="loja" list="lojas" value="${esc(M.loja||'')}" autocomplete="off"></label><label class="tx"><span>Data da medição</span><input data-med="data" type="date" value="${esc(M.data||dataMed())}"></label></div><datalist id="lojas">${[...new Set(lista.map(m=>m.loja).filter(Boolean))].map(l=>`<option value="${esc(l)}"></option>`).join('')}</datalist>
     <button class="salva" data-ac="pdf">${ic('<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12.500h6M9 16h6"/>')}<span><b>PDF</b>Para o lojista, o cliente ou quem vai continuar o trabalho</span></button>
     <button class="salva" data-ac="baixa">${ic('<path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 20h14"/>')}<span><b>Arquivo da medição</b>Para os geradores de paredes e de cadernos</span></button><p id="estado" style="margin:10px 0 0">${esc(estado)}</p>`;}
@@ -103,6 +103,7 @@ $('info').addEventListener('click',async e=>{const b=e.target.closest('button');
   if(a==='maismed'){guardaBuf();maisMed=!maisMed;const l=campos();fi=maisMed?Math.max(0,l.findIndex(f=>['lenB','hE'].includes(f.k))):0;return tudo();}
   if(a==='soeste'){soEste=v==='s';return painel();}
   if(a==='pdf')return exportaPdf();
+  if(a==='conclui')return conclui();
   if(a==='solist'){marca();const n=novoItem(armado);escolhe({t:'it',id:n.id});return tudo();}
   if(a==='coloca'){colocando=o.id;armado=o.tipo;tool='itens';sel=null;elev=null;return tudo();}
   if(a==='fecha'){tocouCampo=false;if(tool==='itens'&&!sel){tool='sel';armado=null;}guardaBuf();sel=null;geral=false;queueMicrotask(mostraSel);return tudo();}

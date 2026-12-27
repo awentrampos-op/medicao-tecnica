@@ -167,3 +167,9 @@ html{touch-action:manipulation}
 .cab .ondep{width:auto;padding:0 10px;margin:0;font-weight:600;background:var(--cinza)}
 /* o que o ambiente e a parede já têm */
 .obra{margin-top:12px;border-top:1px solid var(--linha);padding-top:4px}.par{display:flex;align-items:center;gap:10px;margin-top:8px}.par>span{flex:1;color:var(--apoio)}.par .op{margin:0;flex:0 0 58%}.par .op button{flex:1 1 0}.obra .sec{width:100%;margin-top:10px;min-height:44px}
+
+/* ligação com o sistema */
+#sistema{margin-top:22px}#sistema h2{margin:20px 0 6px}.colar{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;background:var(--cinza);border-radius:12px;padding:14px 16px}.colar>span,.colar>b{flex:1 1 280px;align-self:center;color:var(--preto2)}.colar .tx{flex:1 1 320px;margin:0}
+.agenda{list-style:none;margin:0;padding:0;border-top:1px solid var(--linha)}.agenda li{border-bottom:1px solid var(--linha)}.agenda .abre{width:100%;text-align:left;padding:10px;min-height:64px}.agenda b{display:block;font-size:18px;font-weight:650}.agenda span{display:block;color:var(--apoio);font-size:15px}
+#sistema summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}.falha{color:var(--falta)!important;font-weight:600}.pesis button{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.conclui{width:100%;margin-top:18px;min-height:52px;font-size:17px}

@@ -8,5 +8,5 @@ const mede=()=>{const b=cv.parentElement.getBoundingClientRect(),n=W===0;if(b.wi
 const ro=new ResizeObserver(mede);addEventListener('load',()=>{ro.observe(cv.parentElement);document.fonts?.ready.then(redesenha);});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({M,iA,mid}));
 $('ensinaL').onclick=abreLetra;
-addEventListener('load',async()=>{tudo();await abre;try{await carregaLetra();}catch{letra_={};}try{await iniciaLista(hot?.data);}catch{}pronto=true;tudo();mostraNuvem();});
+addEventListener('load',async()=>{tudo();await abre;try{await carregaLetra();}catch{letra_={};}try{await iniciaLista(hot?.data);}catch{}try{await carregaSis();}catch{}pronto=true;tudo();mostraNuvem();});
 window._med={ficha,estado:()=>({M,A,sel,V}),S,tela:()=>[W,H]};
