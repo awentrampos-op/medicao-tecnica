@@ -29,7 +29,7 @@ function esquadra(c){
   if(!a.every(isFinite)||erro>1.5||maior>(medidos.length?25:diag.length?6:3)){c.fora=true;return;}
   c.segs.forEach((s,i)=>{if(Math.abs(norm(a[i]-nom[i]))>1e-6){s.nom=nom[i];s.ang=norm(a[i]);}});
   c.incerto=c.closed&&n>3&&diag.length+medidos.length<n-3;}
-const esquadraTudo=()=>A.chains.forEach(esquadra);
+const esquadraTudo=()=>{A.chains.forEach(esquadra);passaCubas();alinhaTorneiras();};
 
 /* o que vale conferir antes de sair da obra. grave: 1 atrapalha o móvel; 0 é aviso */
 function desvios(){const l=[],ad=(g,grave,txt,s)=>l.push({g,grave,txt,s});if(!A.chains.length)return l;
@@ -42,11 +42,14 @@ function desvios(){const l=[],ad=(g,grave,txt,s)=>l.push({g,grave,txt,s});if(!A.
     if(s.barr>0)ad('prumo',s.barr>=5?1:0,`Parede ${n} com barriga de ${pf(s.barr)} mm`,q);
     const p=[s.pdE,s.pdD].filter(x=>x!=null);if(p.length===2&&Math.abs(p[0]-p[1])>=2)ad('nivel',Math.abs(p[0]-p[1])>=5?1:0,`Piso ou teto desnivelado na parede ${n}: ${pf(p[0])} à esquerda e ${pf(p[1])} à direita`,q);else if(p.length&&A.pd&&Math.abs(p[0]-A.pd)>=2)ad('nivel',Math.abs(p[0]-A.pd)>=5?1:0,`Pé-direito na parede ${n} é ${pf(p[0])}, e o do ambiente é ${A.pd}`,q);}
   for(const e of A.els){const q={t:'el',id:e.id},nm=`${NEL[e.tipo]} da parede ${nSeg(e.seg)}`;
-    if(e.hE!=null&&e.hD!=null&&Math.abs(e.hE-e.hD)>=2)ad('nivel',Math.abs(e.hE-e.hD)>=4?1:0,`${nm} fora de nível: ${pf(e.hE)} à esquerda e ${pf(e.hD)} à direita`,q);
-    if(e.cai>0)ad('nivel',e.cai>=4?1:0,`${nm} com caimento de ${pf(e.cai)} mm para ${e.caiP==='t'?'trás':'a frente'}`,q);
+    if(e.hE!=null&&e.hD!=null&&Math.abs(e.hE-e.hD)>=2)ad('nivel',Math.abs(e.hE-e.hD)>=4?1:0,`${nm} fora de nível: ${pf(e.hE)} à esquerda e ${pf(e.hD)} à direita${e.tipo==='pedra'?', por baixo':''}`,q);
+    /* frente e fundo por baixo dão o caimento; `cai` é o número que as medições antigas traziam pronto */
+    const fr=[e.hE,e.hD].filter(x=>x!=null),hf=fr.length?fr.reduce((a,b)=>a+b)/fr.length:e.tipo==='pedra'?hsf(e,'H'):e.alt,cd=e.hT!=null&&hf?e.hT-hf:null;if(cd!=null&&Math.abs(cd)>=2)ad('nivel',Math.abs(cd)>=4?1:0,`${nm} com caimento de ${pf(Math.abs(cd))} mm para ${cd>0?'a frente':'trás'}`,q);
+    if(e.tipo==='pedra'&&hsf(e,'H'))for(const[k,w]of[['hE','na ponta esquerda'],['hD','na ponta direita'],['hT','no fundo']])if(e[k]!=null&&Math.abs(e[k]-hsf(e,'H'))>30)ad('medida',1,`${nm}: ${pf(e[k])} ${w} não combina com o H de ${pf(hsf(e,'H'))}. As duas medidas são por baixo da pedra`,q);
+    if(e.cai>0&&e.cai<=50&&cd==null)ad('nivel',e.cai>=4?1:0,`${nm} com caimento de ${pf(e.cai)} mm para ${e.caiP==='t'?'trás':'a frente'}`,q);
     if(e.forma&&e.forma.segs.length===4){const x=e.forma.segs,a=Math.abs(x[0].len-x[2].len),b=Math.abs(x[1].len-x[3].len);if(x.every(z=>z.med)&&Math.max(a,b)>=2)ad('esquadro',Math.max(a,b)>=5?1:0,`${nm} fora de esquadro: ${a>=2?`${pf(x[0].len)} de um lado e ${pf(x[2].len)} do outro`:`${pf(x[1].len)} na frente e ${pf(x[3].len)} atrás`}`,q);}}
   /* instalações: o que costuma ser esquecido na obra */
-  const P=A.pts.filter(p=>p.seg&&face(p.seg)).map(p=>{const f=face(p.seg),t=p.dist==null?p.t??f.L/2:daEsq(f,p.canto,p.dist);return{p,m:pt(f,t,p.piso?vd(p,'af',0):0)};}),perto=(m,re,d)=>P.some(x=>re.test(x.p.tipo)&&dist(x.m,m)<d),cx=A.itens.filter(o=>o.seg&&o.dest!=='sai').map(o=>({o,b:itCaixa(o)})).filter(x=>x.b);
+  const P=A.pts.filter(p=>p.seg&&face(p.seg)).map(p=>{const f=face(p.seg),t=p.dist==null?p.t??f.L/2:daEsq(f,p.canto,p.dist);return{p,m:pw(f,t,p.piso?vd(p,'af',0):0)};}),perto=(m,re,d)=>P.some(x=>re.test(x.p.tipo)&&dist(x.m,m)<d),cx=A.itens.filter(o=>o.seg&&o.dest!=='sai').map(o=>({o,b:itCaixa(o)})).filter(x=>x.b);
   for(const{o,b}of cx){const n=nomeIt(o),q={t:'it',id:o.id},m=pt(b.f,(b.t0+b.t1)/2,0);
     if(ct(o).t&&!perto(m,/Tomada/,b.w/2+900))ad('instalacao',0,`${n} sem tomada marcada por perto`,q);
     if(o.tipo==='aquecedor'){if(!perto(m,/Gás/,1500))ad('instalacao',1,'Aquecedor sem ponto de gás marcado por perto',q);if(!perto(m,/Água Quente/,1500))ad('instalacao',0,'Aquecedor sem saída de água quente marcada',q);if(!A.itens.some(x=>x.tipo==='duto')&&!A.cubas.some(x=>A.els.find(e=>e.id===x.pedra)?.tipo==='viga'))ad('instalacao',1,'Aquecedor sem a saída do duto ou o rasgo na viga',q);}
@@ -55,8 +58,16 @@ function desvios(){const l=[],ad=(g,grave,txt,s)=>l.push({g,grave,txt,s});if(!A.
     if(o.dist!=null&&o.larg!=null&&(b.t0<-1||b.t1>b.f.L+1))ad('medida',1,`${n} passa do fim da parede ${nSeg(o.seg)}`,q);
     if(o.alt!=null&&A.pd&&b.z1>A.pd+1)ad('medida',1,`${n} passa do pé-direito`,q);
     for(const y of cx){if(y.o.id<=o.id||y.o.seg!==o.seg||[o,y.o].some(z=>z.dist==null||z.larg==null||z.alt==null))continue;const c=y.b,s=(a,b,c,d)=>Math.min(b,d)-Math.max(a,c);if(s(b.t0,b.t1,c.t0,c.t1)>5&&s(b.z0,b.z1,c.z0,c.z1)>5&&s(b.k0,b.k1,c.k0,c.k1)>5)ad('medida',1,`${n} e ${nomeIt(y.o)} ocupam o mesmo lugar`,q);}}
-  for(const a of A.cubas)if(!ehFuro(a)){const z=cubaRet(a);if(!z)continue;const m=soma(soma([0,0],z.q[0],.5),z.q[2],.5);if(!perto(m,/Esgoto/,1000)&&!A.itens.some(o=>o.tipo==='caneco'&&o.seg))ad('instalacao',0,'Cuba sem esgoto ou caneco marcado por perto',{t:'cuba',id:a.id});}
-  A.pts.forEach((p,i)=>{if(p.piso||p.dist==null||p.alt==null)return;for(const a of A.abs)if(a.seg===p.seg&&a.dist!=null&&a.larg&&a.alt){const f=face(a.seg),t=daEsq(f,p.canto,p.dist),t0=daEsq(f,a.canto,a.dist,a.larg),z=a.peit||0;if(t>t0&&t<t0+a.larg&&p.alt>z&&p.alt<z+a.alt)ad('medida',1,`Ponto ${i+1} caiu dentro da ${a.tipo.split(' ')[0].toLowerCase()}`,{t:'pt',id:p.id});}});
+  for(const a of A.cubas)if(!ehFuro(a)){const z=cubaRet(a);if(!z)continue;const m=soma(soma([0,0],z.q[0],.5),z.q[2],.5);if(!perto(m,/Esgoto/,1000)&&modC(a)!=='tanque'&&!A.itens.some(o=>o.tipo==='caneco'&&o.seg))ad('instalacao',0,'Cuba sem esgoto ou caneco marcado por perto',{t:'cuba',id:a.id});}
+  A.pts.forEach((p,i)=>{if(p.piso||p.dist==null||p.alt==null)return;for(const a of A.abs)if(a.seg===p.seg&&temAb(a)&&a.larg&&a.alt){const f=face(a.seg),t=daEsq(f,p.canto,p.dist),t0=tAb(a,f,a.larg),z=a.peit||0;if(t>t0&&t<t0+a.larg&&p.alt>z&&p.alt<z+a.alt)ad('medida',1,`Ponto ${i+1} caiu dentro da ${a.tipo.split(' ')[0].toLowerCase()}`,{t:'pt',id:p.id});}});
+  /* medidas tiradas dos dois lados precisam somar o total */
+  for(const a of A.abs){const o=achaSeg(a.seg),nm=a.tipo.split(' ')[0];if(!o)continue;const f=face(a.seg),q={t:'ab',id:a.id};if(o.s.med&&a.dist!=null&&a.dist2!=null&&a.larg){const t=a.dist+a.larg+a.dist2;if(Math.abs(t-f.L)>=3)ad('medida',Math.abs(t-f.L)>=8?1:0,`${nm} da parede ${nSeg(a.seg)}: ${pf(a.dist)} + ${pf(a.larg)} + ${pf(a.dist2)} dá ${pf(t)}, e a parede tem ${pf(f.L)}`,q);}
+    if(a.livre!=null&&a.larg&&temAb(a)&&!abreFora(a)){const z=folhaAberta(a);if(z&&z.L!=null&&Math.abs(z.L-a.livre)>15)ad('medida',0,`${nm} da parede ${nSeg(a.seg)}: você mediu ${pf(a.livre)} da porta aberta até a parede da frente, e o desenho dá ${pf(z.L,0)}`,q);}}
+  for(const a of A.cubas)if(!ehFuro(a)&&a.larg&&a.dE!=null&&a.dD!=null){const z=cubaPos(a);if(!z||!z.e.ok?.c)continue;const w=z.B.x1-z.B.x0,t=a.dE+a.larg+a.dD;if(Math.abs(t-w)>=3)ad('medida',Math.abs(t-w)>=8?1:0,`${nomeCuba(a)}: ${pf(a.dE)} + ${pf(a.larg)} + ${pf(a.dD)} dá ${pf(t)}, e a pedra tem ${pf(w)}`,{t:'cuba',id:a.id});}
   /* cota escrita diferente do que o desenho dá */
   A.cotas.forEach((k,i)=>{const d=cotaDesenho(k);if(k.val>0&&d&&k.v!=='foto'&&k.ra&&k.rb&&Math.abs(d-k.val)>Math.max(8,k.val*.01))ad('medida',0,`${k.nome||`Cota ${i+1}`}: você mediu ${pf(k.val)} e o desenho dá ${pf(d,0)}`,{t:'cota',id:k.id});});
   return l.sort((a,b)=>b.grave-a.grave);}
+/* folha da porta aberta a 90 graus: a ponta dela e quanto sobra até a parede da frente, no desenho */
+function folhaAberta(a){const f=face(a.seg);if(!f)return null;const w=vd(a,'larg',800),t=tAb(a,f,w)+(dobraD(a)?w:0),fo=abreFora(a),s=fo?-1:1,p=pw(f,t,fo?-espS(f.o.s):0),q=soma(p,f.n,w*s),d=[f.n[0]*s,f.n[1]*s];let L=null;
+  for(const c of A.chains){const v=contornoC(c);for(let i=0;i<v.length-(c.closed?0:1);i++){const m=v[i],n=v[(i+1)%v.length],e=[n[0]-m[0],n[1]-m[1]],k=d[0]*e[1]-d[1]*e[0];if(Math.abs(k)<1e-6)continue;const x=((m[0]-q[0])*e[1]-(m[1]-q[1])*e[0])/k,y=((m[0]-q[0])*d[1]-(m[1]-q[1])*d[0])/k;if(x>-w*.5&&y>=0&&y<=1&&(L==null||x<L))L=x;}}
+  return{p,q,d,L};}

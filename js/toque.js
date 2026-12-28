@@ -42,7 +42,7 @@ const solta=e=>{if(e.pointerType==='pen')usaCaneta();if(!dedos.has(e.pointerId))
   if(!i.mov&&!(tool==='caneta')){if(i.pan&&tool==='borracha')apaga(mundo(i.p));else if(!i.pan||tool==='sel'||i.dedo&&performance.now()-i.t0<700)toque(mundo(i.p));}
   else if(t?.ps){if(tool==='caneta'){marca();tintasDaqui().push({cor,ps:t.ps.map(q=>q.map(n=>+n.toFixed(1)))});}else if(t.livre)pecaTraco(t.rs);else{guardaBuf();tracoParede(t.ps);queueMicrotask(mostraSel);}}
   else if(t?.rs&&cortaPeca(t.rs)){}
-  else if(t?.v&&t.v.b-t.v.a>=50){guardaBuf();marca();const f=t.seg.f,k=(t.v.a>f.L-t.v.b&&t.v.a>0)?'D':'E',o={id:id(),tipo:tool,seg:t.seg.sid,canto:k,de:k==='D'?f.L-t.v.b:t.v.a,c:t.v.b-t.v.a,p:t.v.p,alt:null,ok:{}};if(tool==='viga'&&A.els.some(x=>x.tipo==='viga'))o.alt=A.els.find(x=>x.tipo==='viga').alt;
+  else if(t?.v&&t.v.b-t.v.a>=50){guardaBuf();marca();const f=t.seg.f,k=(t.v.a>f.L-t.v.b&&t.v.a>0)?'D':'E',o={id:id(),tipo:tool,seg:t.seg.sid,canto:k,de:k==='D'?f.L-t.v.b:t.v.a,c:t.v.b-t.v.a,p:t.v.p,alt:null,ok:{}};if(noTeto(o)){const u=A.els.find(x=>x.tipo===tool);if(u){o.alt=u.alt;if(u.ref)o.ref=u.ref;}}
     if(o.de===0)o.ok.de=true;A.els.push(o);escolhe({t:'el',id:o.id});}
   else if(t&&!t.seg&&NEL[tool]&&!t.rz)avisa(A.chains.length?'Comece o arrasto encostado numa parede.':'Desenhe as paredes primeiro.');
   tudo();};
@@ -62,31 +62,31 @@ function toca(m){ /* o que está embaixo do dedo */
   if(elev){const l=naParede(elev),r=16/V.s,pr=l.filter(x=>x.t==='pt').map(x=>({x,d:Math.hypot(m[0]-(x.b.t0+x.b.t1)/2,x.o.piso?Math.max(0,m[1]-x.b.z1,x.b.z0-m[1]):m[1]-(x.b.z0+x.b.z1)/2)})).filter(q=>q.d<r+(q.x.b.t1-q.x.b.t0)/2).sort((a,b)=>a.d-b.d)[0];if(pr)return{t:'pt',id:pr.x.o.id};
     const k=cotaEm(S(m),12);if(k)return{t:'cota',id:k.id};const d=8/V.s,c=l.filter(x=>x.t!=='pt'&&m[0]>x.b.t0-d&&m[0]<x.b.t1+d&&m[1]>x.b.z0-d&&m[1]<x.b.z1+d).sort((a,b)=>(a.b.t1-a.b.t0)*(a.b.z1-a.b.z0)-(b.b.t1-b.b.t0)*(b.b.z1-b.b.z0))[0];if(c)return{t:c.t,id:c.o.id};
     const L=face(elev).L,pd=A.pd||2600;return m[0]>-160&&m[0]<L+160&&m[1]>-260&&m[1]<pd+160?{t:'seg',id:elev}:null;}
-  const r=20/V.s;let b=null,md=r;for(const p of A.pts){const f=p.seg&&face(p.seg);if(!f)continue;const q=pt(f,p.dist==null?p.t??f.L/2:daEsq(f,p.canto,p.dist),p.piso?vd(p,'af',0):0),d=Math.hypot(q[0]-m[0],q[1]-m[1]);if(d<md){md=d;b={t:'pt',id:p.id};}}if(b)return b;
+  const r=20/V.s;let b=null,md=r;for(const p of A.pts){const f=p.seg&&face(p.seg);if(!f)continue;const q=pw(f,p.dist==null?p.t??f.L/2:daEsq(f,p.canto,p.dist),p.piso?vd(p,'af',0):0),d=Math.hypot(q[0]-m[0],q[1]-m[1]);if(d<md){md=d;b={t:'pt',id:p.id};}}if(b)return b;
   const dentro=q=>q&&dentroPoli(q,m);
-  for(const a of A.abs){const f=face(a.seg),l=vd(a,'larg',800),t=a.dist==null?a.t-l/2:daEsq(f,a.canto,a.dist,l);if(dentro(ret(f,t,l,60,-(A.esp||150)-60)))return{t:'ab',id:a.id};}
+  for(const a of A.abs){const f=face(a.seg),l=vd(a,'larg',800),t=tAb(a,f,l),z=hc(f,Math.max(0,Math.min(f.L,t+l/2)));if(dentro(ret(f,t,l,60+z,z-(A.esp||150)-60)))return{t:'ab',id:a.id};}
   {const k=cotaEm(S(m),12);if(k)return{t:'cota',id:k.id};}
   for(const a of A.cubas){const z=cubaRet(a);if(z&&dentro(z.q))return{t:'cuba',id:a.id};}
-  {const l=A.itens.map(o=>({o,b:itCaixa(o)})).filter(x=>x.b).map(x=>({...x,q:itRet(x.o),m:pt(x.b.f,(x.b.t0+x.b.t1)/2,(x.b.k0+x.b.k1)/2)})).filter(x=>dentro(x.q)||dist(x.m,m)<14/V.s).sort((a,b)=>a.b.w*a.b.p-b.b.w*b.b.p)[0];if(l)return{t:'it',id:l.o.id};}
+  {const l=A.itens.map(o=>({o,b:itCaixa(o)})).filter(x=>x.b).map(x=>({...x,q:itRet(x.o),m:itMeio(x.b)})).filter(x=>dentro(x.q)||dist(x.m,m)<14/V.s).sort((a,b)=>a.b.w*a.b.p-b.b.w*b.b.p)[0];if(l)return{t:'it',id:l.o.id};}
   const s=segPerto(m,26/V.s);if(s)return{t:'seg',id:s.sid};
-  const rot=segs().map(o=>{const f=face(o.s.id),q=pt(f,f.L/2,-(A.esp||150)-17/V.s);return{o,d:Math.hypot(q[0]-m[0],q[1]-m[1])};}).sort((a,b)=>a.d-b.d)[0];if(rot&&rot.d<24/V.s)return{t:'seg',id:rot.o.s.id};
-  for(const e of[...A.els].sort((a,b)=>a.c*a.p-b.c*b.p))if(dentro(elRet(e)))return{t:'el',id:e.id};return null;}
+  const rot=segs().map(o=>{const f=face(o.s.id),q=pt(f,f.L/2,-espS(o.s)-17/V.s);return{o,d:Math.hypot(q[0]-m[0],q[1]-m[1])};}).sort((a,b)=>a.d-b.d)[0];if(rot&&rot.d<24/V.s)return{t:'seg',id:rot.o.s.id};
+  for(const e of[...A.els].sort((a,b)=>a.c*a.p-b.c*b.p))if(dentro(elC(e)))return{t:'el',id:e.id};return null;}
 /* ---- mover o que está escolhido, em planta ou de frente ---- */
 const gruda=m=>{const f=face(elev),pd=A.pd||2600,l=14/V.s,q=[Math.max(0,Math.min(f.L,m[0])),Math.max(0,Math.min(pd,m[1]))];if(q[0]<l)q[0]=0;if(q[0]>f.L-l)q[0]=f.L;if(q[1]<l)q[1]=0;if(q[1]>pd-l)q[1]=pd;return q.map(x=>Math.round(x/10)*10===0?0:Math.abs(x-f.L)<1||Math.abs(x-pd)<1?x:Math.round(x/10)*10);};
 function preparaMover(m){const o=obj(sel);if(elev){const x=naParede(elev).find(x=>x.t===sel.t&&x.o.id===sel.id);return x?{o,t:sel.t,m,b:x.b,fez:false,ex:[0,0]}:null;}
-  const f=o.seg&&face(o.seg);if(!f)return null;let b;if(sel.t==='pt'){const t=tPt(o,f);b={t0:t,t1:t,k0:o.piso?vd(o,'af',0):0,k1:0};}else if(sel.t==='it')b=itCaixa(o);else if(sel.t==='ab'){const w=vd(o,'larg',800),t=o.dist==null?o.t-w/2:daEsq(f,o.canto,o.dist,w);b={t0:t,t1:t+w,k0:0,k1:0};}else if(sel.t==='el'){const t=daEsq(f,o.canto,o.de||0,o.c);b={t0:t,t1:t+o.c,k0:0,k1:o.p};}else return null;
+  const f=o.seg&&face(o.seg);if(!f)return null;let b;if(sel.t==='pt'){const t=tPt(o,f);b={t0:t,t1:t,k0:o.piso?vd(o,'af',0):0,k1:0};}else if(sel.t==='it')b=itCaixa(o);else if(sel.t==='ab'){const w=vd(o,'larg',800),t=tAb(o,f,w);b={t0:t,t1:t+w,k0:0,k1:0};}else if(sel.t==='el'){const t=daEsq(f,o.canto,o.de||0,o.c);b={t0:t,t1:t+o.c,k0:0,k1:o.p};}else return null;
   return{o,t:sel.t,m,b,sid:o.seg,ex:[0,0]};}
 /* só perde a medida o eixo que andou de verdade */
 function moveObj(q,m){const{o,t,b}=q;if(!q.fez){guardaBuf();marca();q.fez=true;q.o=obj(sel);}const x=q.o,f=face(x.seg);let dt,dk;
   if(elev){dt=m[0]-q.m[0];dk=m[1]-q.m[1];}
   else{let g_=face(q.sid),s=t==='el'?null:segPerto(m,90/V.s);const L=p=>[(p[0]-g_.a[0])*g_.u[0]+(p[1]-g_.a[1])*g_.u[1],(p[0]-g_.a[0])*g_.n[0]+(p[1]-g_.a[1])*g_.n[1]];
     /* arrastou para perto de outra parede: passa a pertencer a ela */
-    if(s&&s.sid!==x.seg&&(t==='pt'&&!x.piso||t==='ab'||t==='it'&&!ct(x).c)&&s.k<120/V.s){const antes=t==='it'?itCaixa(x):null;x.seg=s.sid;x.dist=null;const w=antes?antes.w:0,tt=Math.max(w/2,Math.min(s.f.L-w/2,s.t));if(t==='it')(x.d??={}).t=tt;else x.t=tt;q.sid=s.sid;q.m=m;const f2=s.f;q.b=t==='it'?itCaixa(x):t==='ab'?{t0:tt-vd(x,'larg',800)/2,t1:tt+vd(x,'larg',800)/2,k0:0,k1:0}:{t0:tt,t1:tt,k0:0,k1:0};x.canto=tt<=f2.L/2?'E':'D';return;}
+    if(s&&s.sid!==x.seg&&(t==='pt'&&!x.piso||t==='ab'||t==='it'&&!ct(x).c)&&s.k<120/V.s){const antes=t==='it'?itCaixa(x):null;x.seg=s.sid;x.dist=null;if(t==='ab')x.dist2=null;delete x.naCuba;const w=antes?antes.w:0,tt=Math.max(w/2,Math.min(s.f.L-w/2,s.t));if(t==='it')(x.d??={}).t=tt;else x.t=tt;q.sid=s.sid;q.m=m;const f2=s.f;q.b=t==='it'?itCaixa(x):t==='ab'?{t0:tt-vd(x,'larg',800)/2,t1:tt+vd(x,'larg',800)/2,k0:0,k1:0}:{t0:tt,t1:tt,k0:0,k1:0};x.canto=tt<=f2.L/2?'E':'D';return;}
     const a=L(q.m),c=L(m);dt=c[0]-a[0];dk=c[1]-a[1];}
   if(Math.abs(dt)*V.s>9)q.ex[0]=1;if(Math.abs(dk)*V.s>9)q.ex[1]=1;const w=b.t1-b.t0,gr=n=>Math.round(n/10)*10,lim=12/V.s;
   if(q.ex[0]){let n=gr(b.t0+dt);if(t!=='pt'){if(Math.abs(n)<lim)n=0;else if(Math.abs(n+w-f.L)<lim)n=f.L-w;}n=Math.max(0,Math.min(Math.max(0,f.L-w),n));const cen=n+w/2;
-    if(t==='el'){x.de=x.canto==='D'?f.L-n-w:n;(x.ok??={}).de=x.de===0;}else{x.dist=null;if(t==='it')(x.d??={}).t=cen;else x.t=cen;}}
-  if(q.ex[1]){if(elev){const pd=A.pd||2600,h=b.z1-b.z0;if(t==='pt'){(x.d??={}).alt=Math.max(0,gr((x.piso?b.z1:(b.z0+b.z1)/2)+dk));x.alt=null;}else{let z=Math.max(0,Math.min(Math.max(0,pd-h),gr(b.z0+dk)));if(z<lim)z=0;if(Math.abs(z+h-pd)<lim)z=pd-h;if(t==='it'){(x.d??={}).base=z;x.base=null;}else if(t==='ab'&&x.tipo.startsWith('Janela')){(x.d??={}).peit=z;x.peit=null;}else if(t==='el'&&x.tipo==='viga'){(x.d??={}).alt=A.vigaRef==='pedra'?z-(A.H||0):z;x.alt=null;}}}
+    if(t==='el'){x.de=x.canto==='D'?f.L-n-w:n;(x.ok??={}).de=x.de===0;}else{x.dist=null;if(t==='ab')x.dist2=null;if(t==='it')delete x.naCuba;if(t==='it')(x.d??={}).t=cen;else x.t=cen;}}
+  if(q.ex[1]){if(elev){const pd=A.pd||2600,h=b.z1-b.z0;if(t==='pt'){(x.d??={}).alt=Math.max(0,gr((x.piso?b.z1:(b.z0+b.z1)/2)+dk));x.alt=null;}else{let z=Math.max(0,Math.min(Math.max(0,pd-h),gr(b.z0+dk)));if(z<lim)z=0;if(Math.abs(z+h-pd)<lim)z=pd-h;if(t==='it'){(x.d??={}).base=z;x.base=null;}else if(t==='ab'&&x.tipo.startsWith('Janela')){(x.d??={}).peit=z;x.peit=null;}else if(t==='el'&&noTeto(x)){(x.d??={}).alt=x.tipo==='gesso'?x.ref==='t'?pd-z:z:A.vigaRef==='pedra'?z-topoRef():z;x.alt=null;}}}
     else if(t==='it'){const c=ct(x),k=Math.max(0,gr((c.c?(b.k0+b.k1)/2:b.k0)+dk));(x.d??={}).af=!c.c&&k<100?0:k;x.af=null;}else if(t==='pt'&&x.piso){(x.d??={}).af=Math.max(0,gr(b.k0+dk));x.af=null;}}}
 /* na vista de frente, arrastar um retângulo já dá o tamanho aproximado */
 function criaNoRetangulo(t){const f=face(elev),x0=Math.min(t.a[0],t.b[0]),x1=Math.max(t.a[0],t.b[0]),z0=Math.min(t.a[1],t.b[1]),z1=Math.max(t.a[1],t.b[1]),m=(x0+x1)/2;marca();
@@ -95,7 +95,7 @@ function criaNoRetangulo(t){const f=face(elev),x0=Math.min(t.a[0],t.b[0]),x1=Mat
 /* o tipo escolhido no catálogo vira item, ponto ou cuba onde a pessoa tocou */
 function poeArmado(m){const c=IT[armado],veio=colocando&&A.itens.find(o=>o.id===colocando);colocando=null;
   if(c.cuba){if(elev)return avisa('Marque a cuba e o recorte na planta.');const v=armado==='rasgo'?A.els.filter(e=>e.tipo==='viga'&&face(e.seg)&&dentroPoli(elRet(e),m)).pop():null;if(armado==='rasgo'){if(!v)return avisa('Toque em cima da viga onde fica o rasgo.');marca();const f=face(v.seg),t=(m[0]-f.a[0])*f.u[0]+(m[1]-f.a[1])*f.u[1],k=(m[0]-f.a[0])*f.n[0]+(m[1]-f.a[1])*f.n[1],o=novoFuro(v,t,k);escolhe({t:'cuba',id:o.id});return tudo();}
-    const s=pedraSob(m);if(!s)return avisa('Toque em cima da pedra.');marca();const o={id:id(),tipo:c.cuba,seg:s.e.seg,pedra:s.e.id,canto:s.t<s.f.L/2?'E':'D',dist:null,larg:null,prof:null,frente:null,t:s.t,...(s.e.forma?{par:true,k:s.k}:{})};A.cubas.push(o);escolhe({t:'cuba',id:o.id});return tudo();}
+    const s=pedraSob(m);if(!s)return avisa('Toque em cima da pedra.');marca();const o={id:id(),tipo:c.cuba,seg:s.e.seg,pedra:s.e.id,canto:s.t<s.f.L/2?'E':'D',dist:null,larg:null,prof:null,frente:null,t:s.t,k:s.k};if(ehFuro(o)){if(s.e.forma)o.par=true;else delete o.k;}A.cubas.push(o);escolhe({t:'cuba',id:o.id});return tudo();}
   let sid=elev,t,k=0,z=null;if(elev){if(m[0]<-150||m[0]>face(elev).L+150)return avisa('Toque dentro da parede.');t=Math.max(0,Math.min(face(elev).L,m[0]));z=Math.max(0,Math.round(m[1]/10)*10);}
   else{const s=segPerto(m,1e9);if(!s)return avisa('Desenhe as paredes primeiro.');sid=s.sid;t=s.t;k=Math.max(0,s.k);}
   t=Math.round(t/10)*10;marca();const f=face(sid);
@@ -111,6 +111,6 @@ function toque(m){guardaBuf();const n=toca(m);
     const s=segPerto(m);if(!s)return avisa('Toque em cima de uma parede para pôr o ponto.');marca();const o={id:id(),tipo:u?.tipo||TPT[0],ori:u?.ori,seg:s.sid,canto:s.t<s.f.L/2?'E':'D',dist:null,alt:null,piso:false,af:null,t:s.t};A.pts.push(o);escolhe({t:'pt',id:o.id});return tudo();}
   if(foto)return escolhe(n),tudo();
   if(tool==='abertura'){if(n?.t==='ab')return escolhe(n),tudo();const s=elev?{f:face(elev),t:m[0],sid:elev}:segPerto(m);if(!s)return avisa('Toque na parede onde fica a janela ou a porta.');marca();const o={id:id(),tipo:'Janela Deslizante',seg:s.sid,canto:s.t<s.f.L/2?'E':'D',dist:null,larg:null,alt:null,peit:null,t:s.t};A.abs.push(o);escolhe({t:'ab',id:o.id});return tudo();}
-  if(tool==='cuba'&&!elev){if(n?.t==='cuba')return escolhe(n),tudo();const s=pedraSob(m);if(!s)return avisa('Toque em cima da pedra onde fica a cuba.');marca();const o={id:id(),tipo:'Cuba Retagular',seg:s.e.seg,pedra:s.e.id,canto:s.t<s.f.L/2?'E':'D',dist:null,larg:null,prof:null,frente:null,t:s.t,...(s.e.forma?{par:true,k:s.k}:{})};A.cubas.push(o);escolhe({t:'cuba',id:o.id});return tudo();}
+  if(tool==='cuba'&&!elev){if(n?.t==='cuba')return escolhe(n),tudo();const s=pedraSob(m);if(!s)return avisa('Toque em cima da pedra onde fica a cuba.');marca();const o={id:id(),tipo:'Cuba Retagular',seg:s.e.seg,pedra:s.e.id,canto:s.t<s.f.L/2?'E':'D',dist:null,larg:null,prof:null,frente:null,t:s.t,k:s.k};A.cubas.push(o);escolhe({t:'cuba',id:o.id});return tudo();}
   escolhe(n);tudo();}
 

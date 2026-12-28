@@ -25,7 +25,7 @@ def roda(p,sem):
     for i in range(PAS):
         k=r.random()
         try:
-            if k<.14: a=['ferr',r.choice(['sel','sel','parede','pedra','viga','base','ponto','abertura','itens','cota','caneta','borracha'])];log.append(a);pg.evaluate("f=>document.querySelector(`#ferr [data-f=\"${f}\"]`)?.click()",a[1])
+            if k<.14: a=['ferr',r.choice(['sel','sel','parede','pedra','viga','gesso','gesso','base','ponto','abertura','itens','cota','caneta','borracha'])];log.append(a);pg.evaluate("f=>document.querySelector(`#ferr [data-f=\"${f}\"]`)?.click()",a[1])
             elif k<.34: n=r.choice([1,1,1,2,3,4]);log.append(['traco',n]);traco(n)
             elif k<.5: a=pt();log.append(['toque',a]);pg.mouse.click(*a)
             elif k<.7:

@@ -17,9 +17,9 @@ const ehGiro=a=>/Giro/.test(a.tipo),dobraD=a=>a.dobra==='D',abreFora=a=>a.abre==
 const textoPorta=a=>`dobradiça à ${dobraD(a)?'direita':'esquerda'}, abre para ${abreFora(a)?'fora':'dentro'}`;
 
 /* ---- piso, forro, parede e rodapé ---- */
-const paredesDe=()=>segs().filter(o=>o.s.tipo!=='vão'),altRod=s=>s.rodH||100;
+const paredesDe=()=>segs().filter(o=>o.s.tipo!=='vão'&&o.s.tipo!=='guarda'),altRod=s=>s.rodH||100;
 /* pedaços da parede com rodapé: ele para na porta */
-function trechosRod(sid){const s=achaSeg(sid)?.s,f=face(sid);if(!s||!s.rod||s.tipo==='vão')return[];let t=0;const l=[];for(const b of naParede(sid).filter(x=>x.t==='ab'&&x.b.z0<altRod(s)).map(x=>x.b).sort((a,b)=>a.t0-b.t0)){if(b.t0-t>2)l.push([t,Math.min(f.L,b.t0)]);t=Math.max(t,b.t1);}if(f.L-t>2)l.push([t,f.L]);return l;}
+function trechosRod(sid){const s=achaSeg(sid)?.s,f=face(sid);if(!s||!s.rod||s.tipo==='vão'||s.tipo==='guarda')return[];let t=0;const l=[];for(const b of naParede(sid).filter(x=>x.t==='ab'&&x.b.z0<altRod(s)).map(x=>x.b).sort((a,b)=>a.t0-b.t0)){if(b.t0-t>2)l.push([t,Math.min(f.L,b.t0)]);t=Math.max(t,b.t1);}if(f.L-t>2)l.push([t,f.L]);return l;}
 const textoRod=s=>s.rod?`rodapé ${s.rodH?pf(s.rodH):'a medir'}${s.rodE?` × ${pf(s.rodE)}`:''}`:'';
 const textoParede=s=>[s.mat,s.rev==null?'':s.rev?'com revestimento':'sem revestimento',s.rod===false?'sem rodapé':textoRod(s)].filter(Boolean).join(', ');
 const nums=l=>{const n=l.map(o=>nSeg(o.s.id));return`${n.length>1?'paredes':'parede'} ${n.join(', ').replace(/, (\d+)$/,' e $1')}`;};
@@ -38,9 +38,9 @@ function fichaObra(nt){const o={},P=paredesDe().map(({s})=>({trecho:nt[s.id],...
 const SN=[['s','Tem'],['n','Não tem']],sn=v=>v==null?'':v?'s':'n';
 const linhaOp=(t,k,l,v)=>`<div class="par"><span>${t}</span><div class="op" role="group" aria-label="${t}">${l.map(([q,n])=>`<button data-ac="poe" data-k="${k}" data-v="${q}" class="${q===v?'on':''}" aria-pressed="${q===v}">${n}</button>`).join('')}</div></div>`;
 const obraAmb=()=>`<div class="obra">${linhaOp('Piso','piso',SN,sn(A.piso))}${linhaOp('Forro','forro',SN,sn(A.forro))}</div>`;
-const obraParede=s=>s.tipo==='vão'?'':`<div class="obra">${linhaOp('Parede de','mat',[['alvenaria','Alvenaria'],['drywall','Drywall']],s.mat||'')}${linhaOp('Revestimento','rev',SN,sn(s.rev))}${linhaOp('Rodapé','rod',SN,sn(s.rod))}${paredesDe().length>1&&(s.mat||s.rev!=null||s.rod!=null)?'<button class="sec" data-ac="todas">Usar em todas as paredes</button>':''}</div>`;
+const obraParede=s=>s.tipo==='vão'||s.tipo==='guarda'?'':`<div class="obra">${linhaOp('Parede de','mat',[['alvenaria','Alvenaria'],['drywall','Drywall']],s.mat||'')}${linhaOp('Revestimento','rev',SN,sn(s.rev))}${linhaOp('Rodapé','rod',SN,sn(s.rod))}${paredesDe().length>1&&(s.mat||s.rev!=null||s.rod!=null)?'<button class="sec" data-ac="todas">Usar em todas as paredes</button>':''}</div>`;
 /* tocar de novo na opção marcada desmarca */
 function poeObra(alvo,k,v){const n=v==='s'?true:v==='n'?false:v;alvo[k]=alvo[k]===n?null:n;if(k==='rod'&&alvo.rod)fi=Math.max(0,campos().findIndex(f=>f.k==='rodH'));else fi=Math.min(fi,Math.max(0,campos().length-1));}
 function emTodas(s){for(const{s:q}of paredesDe())if(q!==s)for(const k of['mat','rev','rod','rodH','rodE'])q[k]=s[k]??null;avisa('Marcado em todas as paredes.');}
 /* ponto que na verdade é um quadro de luz: vira item no mesmo lugar */
-function viraItem(p,k){const f=p.seg&&face(p.seg),t=f?tPt(p,f):null;A.pts=A.pts.filter(x=>x!==p);const o=novoItem(k,p.seg||null,t);if(f){if(p.dist!=null){o.dist=Math.max(0,p.dist-IT[k].l/2);o.canto=p.canto;}const z=vd(p,'alt',null);if(z!=null&&!p.piso)o.d.base=Math.max(0,z-IT[k].a/2);}escolhe({t:'it',id:o.id});}
+function viraItem(p,k){const f=p.seg&&face(p.seg),t=f?tPt(p,f):null;A.pts=A.pts.filter(x=>x!==p);const o=novoItem(k,p.seg||null,t);if(f){if(p.dist!=null){o.dist=Math.max(0,p.dist-IT[k].l/2);o.canto=p.canto;}const z=vd(p,'alt',null);if(k==='ralo'){o.dist=p.dist;if(p.piso&&p.af!=null)o.af=p.af;}else if(z!=null&&!p.piso)o.d.base=Math.max(0,z-IT[k].a/2);}escolhe({t:'it',id:o.id});}

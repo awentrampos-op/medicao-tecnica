@@ -56,8 +56,8 @@ function trocaPedaco(c,a,b,ps,px,novo_=seg_,pronto=null){
   const im=13*px,S_=c.segs;if(a.t<im)a={i:a.i,t:0};else if(S_[a.i].len-a.t<im&&a.i<b.i)a={i:a.i+1,t:0};
   if(S_[b.i].len-b.t<im)b={i:b.i,t:S_[b.i].len};else if(b.t<im&&b.i>a.i)b={i:b.i-1,t:S_[b.i-1].len};
   const v=verts(c),sa=S_[a.i],sb=S_[b.i],P0=soma(v[a.i],dirv(sa.ang),a.t),P1=soma(v[b.i],dirv(sb.ang),b.t),a0=sa.ang;if(dist(P0,P1)<5)return null;
-  const l=(pronto?pronto(P0,P1,a0):encaixa(retas(ps,a0,px,true).l,P0,P1,a0)).map(s=>novo_(s.ang,s.len)),velho=S_.slice(a.i,b.i+1),ids=velho.map(s=>s.id),medido=velho.every(s=>s.med),vec=[v[b.i+1][0]-v[a.i][0],v[b.i+1][1]-v[a.i][1]];
-  const A_=a.t>1?{...sa,len:a.t,med:false,calc:false}:null,B_=sb.len-b.t>1?{...sb,len:sb.len-b.t,med:false,calc:false}:null;if(A_&&B_&&a.i===b.i)B_.id=id();
+  const l=(pronto?pronto(P0,P1,a0):encaixa(retas(ps,a0,px,true).l,P0,P1,a0)).map(s=>Object.assign(novo_(s.ang,s.len),s.x)),velho=S_.slice(a.i,b.i+1),ids=velho.map(s=>s.id),medido=velho.every(s=>s.med),vec=[v[b.i+1][0]-v[a.i][0],v[b.i+1][1]-v[a.i][1]];
+  const A_=a.t>1?soltaCurva({...sa,len:a.t,med:false,calc:false}):null,B_=sb.len-b.t>1?soltaCurva({...sb,len:sb.len-b.t,med:false,calc:false}):null;if(A_&&B_&&a.i===b.i)B_.id=id();
   const novos=[A_,...l,B_].filter(Boolean);S_.splice(a.i,b.i-a.i+1,...novos);
   let achou=false;for(const g of c.ligs||[])if(ids.every(i=>g.ids.includes(i))){const k=g.ids.indexOf(ids[0]);g.ids=g.ids.filter(i=>!ids.includes(i));g.ids.splice(k,0,...novos.map(s=>s.id));achou=true;}
   if(!achou&&medido&&!c.dePeca)(c.ligs??=[]).push({ids:novos.map(s=>s.id),vec,a0});
@@ -67,12 +67,12 @@ const folga=(l,vec)=>{const r=l.reduce((p,s)=>soma(p,dirv(s.ang),-s.len),vec);re
 function contas(c){for(const g of c.ligs||[]){const l=ligaVale(c,g);if(l)resolve(l,g.vec,g.a0);}}
 
 /* pontos, janelas e pedras presos a uma parede que foi redesenhada: quem ainda tem o mesmo canto fica igual, o resto pede a medida de novo */
-function guardaPresos(c){const r=[],d=direita(c);for(const[t,k]of[['el','els'],['pt','pts'],['ab','abs'],['it','itens']])for(const o of A[k]){const i=c.segs.findIndex(s=>s.id===o.seg);if(i<0)continue;const f=face(o.seg),bx=t==='it'?itCaixa(o):null,w=t==='el'?o.c:t==='ab'?vd(o,'larg',800):bx?bx.w:0,e=t==='el'?daEsq(f,o.canto,o.de||0,w):bx?bx.t0:o.dist==null?(o.t??f.L/2)-w/2:daEsq(f,o.canto,o.dist,w),q=d?e:f.L-e-w;
-    r.push({t,o,sid:o.seg,ini:(o.canto!=='D')===d,t0:q,t1:q+w,p:pt(f,e+w/2),semMed:t!=='el'&&o.dist==null});}return r;}
+function guardaPresos(c){const r=[],d=direita(c);for(const[t,k]of[['el','els'],['pt','pts'],['ab','abs'],['it','itens']])for(const o of A[k]){const i=c.segs.findIndex(s=>s.id===o.seg);if(i<0)continue;const f=face(o.seg),bx=t==='it'?itCaixa(o):null,w=t==='el'?o.c:t==='ab'?vd(o,'larg',800):bx?bx.w:0,e=t==='el'?daEsq(f,o.canto,o.de||0,w):bx?bx.t0:t==='ab'?tAb(o,f,w):o.dist==null?(o.t??f.L/2)-w/2:daEsq(f,o.canto,o.dist,w),q=d?e:f.L-e-w;
+    r.push({t,o,sid:o.seg,ini:(o.canto!=='D')===d,t0:q,t1:q+w,p:pt(f,e+w/2),semMed:t!=='el'&&!(t==='ab'?temAb(o):o.dist!=null)});}return r;}
 function devolvePresos(c,presos,x){for(const q of presos){const o=q.o;if(!x.ids.includes(q.sid))continue;let s=null;
     if(!q.semMed){if(q.ini&&q.sid===x.sa.id&&x.A_&&(q.t==='el'||q.t1<=x.a.t+1))s=x.A_;if(!q.ini&&q.sid===x.sb.id&&x.B_&&(q.t==='el'||q.t0>=x.b.t-1))s=x.B_;}
     if(!s){let m=1e12;for(const z of c.segs){const f=face(z.id),t=Math.max(0,Math.min(f.L,(q.p[0]-f.a[0])*f.u[0]+(q.p[1]-f.a[1])*f.u[1])),d=dist(q.p,pt(f,t));if(d<m){m=d;s=z;if(q.t==='it')(o.d??={}).t=t;else o.t=t;}}
-      if(q.t==='el'){o.canto='E';o.de=Math.max(0,o.t-o.c/2);(o.ok??={}).de=false;}else o.dist=null;}
+      if(q.t==='el'){o.canto='E';o.de=Math.max(0,o.t-o.c/2);(o.ok??={}).de=false;}else{o.dist=null;if(q.t==='ab')o.dist2=null;}}
     o.seg=s.id;if(q.t==='el')for(const k of A.cubas)if(k.pedra===o.id)k.seg=s.id;}
   for(const o of A.itens)if(o.seg&&!achaSeg(o.seg)){o.seg=null;}
   for(const f of A.fotos)if(f.seg&&!achaSeg(f.seg))f.seg=c.segs.includes(x.A_)?x.A_.id:x.novos[0].id;}
@@ -81,10 +81,10 @@ const aoNominal=c=>{for(const s of c.segs)if(s.nom!=null){s.ang=s.nom;delete s.n
 function redesenhaParede(c,a,b,ps,px,pronto){aoNominal(c);const presos=guardaPresos(c),x=trocaPedaco(c,a,b,ps,px,parede_,pronto);if(!x)return false;devolvePresos(c,presos,x);esquadra(c);const s=x.novos.find(z=>!z.med)||x.novos[0];sel={t:'seg',id:s.id};fi=0;buf=null;return true;}
 
 /* ---- peças (pedra, viga, base) com contorno próprio ---- */
-function daForma(e){if(e.forma)return e.forma;const k=e.ok||{};e.forma={x:0,y:0,closed:true,dePeca:true,segs:[seg_(90,e.p,{med:!!k.p}),seg_(0,e.c,{med:!!k.c}),seg_(-90,e.p),seg_(180,e.c)]};resolve(e.forma.segs,[0,0],0);e.ok={...k,c:true,p:true};return e.forma;}
+function daForma(e){if(e.forma)return e.forma;const k=e.ok||{};e.forma={x:0,y:0,closed:true,dePeca:true,segs:[seg_(90,e.p,{med:!!k.p}),seg_(0,e.c,{med:!!k.c}),seg_(-90,e.p),seg_(180,e.c)]};if(e.fr)e.fr=e.fr.map(k=>({e:0,f:1,d:2,a:3}[k])).filter(i=>i!=null).map(i=>e.forma.segs[i].id);resolve(e.forma.segs,[0,0],0);e.ok={...k,c:true,p:true};return e.forma;}
 function acerta(e,puxou=false){const F=e.forma,f=face(e.seg);if(!F)return;const v0=verts(F);F.segs.forEach((s,i)=>{s.naParede=Math.abs(v0[i][1])<1&&Math.abs(v0[i+1][1])<1;});resolve(F.segs,[0,0],0,true,true);const v=verts(F),x=v.map(p=>p[0]),y=v.map(p=>p[1]),m=Math.min(...x),esq=daEsq(f,e.canto,e.de||0,e.c)+m;F.x-=m;e.c=Math.max(...x)-m;e.p=Math.max(...y);e.k0=Math.min(...y);
   if(puxou){const d=Math.round((e.canto==='D'?f.L-esq-e.c:esq)*10)/10;if(Math.abs(d-(e.de||0))>.5){e.de=d;(e.ok??={}).de=Math.abs(d)<.5;}}}
-function simplifica(e){const F=e.forma;if(!F||F.segs.length!==4||Math.abs(e.k0||0)>.5||F.segs.some(s=>!orto(s.ang)))return;const h=F.segs.filter(s=>Math.abs(Math.cos(s.ang*R))>.5),w=F.segs.filter(s=>!h.includes(s));if(h.length!==2)return;e.c=h[0].len;e.p=w[0].len;e.ok={...e.ok,c:h.some(s=>s.med),p:w.some(s=>s.med)};delete e.forma;delete e.k0;}
+function simplifica(e){const F=e.forma;if(!F||F.segs.length!==4||Math.abs(e.k0||0)>.5||F.segs.some(s=>!orto(s.ang)))return;const h=F.segs.filter(s=>Math.abs(Math.cos(s.ang*R))>.5),w=F.segs.filter(s=>!h.includes(s));if(h.length!==2)return;e.c=h[0].len;e.p=w[0].len;e.ok={...e.ok,c:h.some(s=>s.med),p:w.some(s=>s.med)};if(e.fr){const v=verts(F);e.fr=F.segs.map((s,i)=>{const[a,b]=[v[i],v[i+1]];return!e.fr.includes(s.id)?null:Math.abs(a[1]-b[1])<1?a[1]<1?'a':'f':a[0]<e.c/2?'e':'d';}).filter(Boolean);}delete e.forma;delete e.k0;}
 const lados=e=>{const F=daForma(e),v=verts(F);return F.segs.map((s,i)=>({s,i,par:Math.abs(v[i][1])<1&&Math.abs(v[i+1][1])<1}));};
 const paraLocal=(e,m)=>{const f=face(e.seg),d=daEsq(f,e.canto,e.de||0,e.c),q=[m[0]-f.a[0],m[1]-f.a[1]];return[q[0]*f.u[0]+q[1]*f.u[1]-d,q[0]*f.n[0]+q[1]*f.n[1]];};
 function redesenhaPeca(e,a,b,ps,px,pronto){const F=daForma(e);F.segs.forEach(s=>{if(s.calc)s.calc=false;});const x=trocaPedaco(F,a,b,ps,px,seg_,pronto);if(!x)return false;acerta(e,true);escolhe({t:'el',id:e.id});return true;}
@@ -109,7 +109,7 @@ function pecaLivre(tipo,ps,px){
   const F={x:v[0][0],y:v[0][1],closed:true,dePeca:true,segs:v.map((p,i)=>{const w=v[(i+1)%v.length];return seg_(Math.atan2(w[1]-p[1],w[0]-p[0])/R,dist(p,w));})};
   /* lado que ocupa a parede inteira já tem a medida dela */
   const mundo_=p=>pt(f,p[0],p[1]);v.forEach((p,i)=>{const a=mundo_(p),b=mundo_(v[(i+1)%v.length]);for(const o of segs()){const g=face(o.s.id);if(o.s.med&&(dist(a,g.a)<2&&dist(b,g.b)<2||dist(a,g.b)<2&&dist(b,g.a)<2))F.segs[i].med=true;}});
-  const x=v.map(p=>p[0]),m=Math.min(...x),M_=Math.max(...x),canto=m>f.L-M_&&m>0?'D':'E',o={id:id(),tipo,seg:ini_.sid,canto,de:canto==='D'?f.L-M_:m,c:M_-m,p:0,alt:tipo==='viga'?A.els.find(z=>z.tipo==='viga')?.alt??null:null,ok:{c:true,p:true},forma:F};F.x-=m;o.ok.de=Math.abs(o.de)<.5;A.els.push(o);acerta(o);escolhe({t:'el',id:o.id});}
+  const x=v.map(p=>p[0]),m=Math.min(...x),M_=Math.max(...x),canto=m>f.L-M_&&m>0?'D':'E',o={id:id(),tipo,seg:ini_.sid,canto,de:canto==='D'?f.L-M_:m,c:M_-m,p:0,alt:noTeto({tipo})?A.els.find(z=>z.tipo===tipo)?.alt??null:null,...(tipo==='gesso'?{ref:A.els.find(z=>z.tipo===tipo)?.ref||'p'}:{}),ok:{c:true,p:true},forma:F};F.x-=m;o.ok.de=Math.abs(o.de)<.5;A.els.push(o);acerta(o);escolhe({t:'el',id:o.id});}
 const pecaEm=(m,tipo)=>A.els.filter(e=>e.tipo===tipo&&face(e.seg)&&dentroPoli(elRet(e),m)).pop();
 function furoLivre(e,ps){marca();const l=ps.map(p=>paraLocal(e,p)),x=l.map(p=>p[0]),y=l.map(p=>p[1]),d=daEsq(face(e.seg),e.canto,e.de||0,e.c),o=novoFuro(e,d+(Math.min(...x)+Math.max(...x))/2,(Math.min(...y)+Math.max(...y))/2);escolhe({t:'cuba',id:o.id});}
 function novoFuro(e,t,k){const f=face(e.seg),o={id:id(),tipo:e.tipo==='pedra'?'Recorte':'Furo redondo',seg:e.seg,pedra:e.id,canto:t<f.L/2?'E':'D',dist:null,larg:null,prof:null,frente:null,t,k,...(e.forma?{par:true}:{})};A.cubas.push(o);return o;}
@@ -119,7 +119,7 @@ const ehFuro=a=>a.tipo==='Recorte'||a.tipo==='Furo redondo';
 function dente(){const o=obj(sel),px=1/V.s,f=(s,sinal)=>(P0,P1,a0)=>{const L=dist(P0,P1),d=Math.min(100,s.len/3);return[{ang:a0+90*sinal,len:d},{ang:a0,len:L},{ang:a0-90*sinal,len:d}];};
   if(sel.t==='seg'){const{s,c,i}=achaSeg(sel.id),dentro=direita(c)?-1:1;redesenhaParede(c,{i,t:s.len/3},{i,t:s.len*2/3},[],px,f(s,dentro));queueMicrotask(()=>{fi=0;});}
   else{const i=ladoAtivo(),F=daForma(o),s=F.segs[i],dentro=area(verts(F).slice(0,-1))>0?1:-1;redesenhaPeca(o,{i,t:s.len/3},{i,t:s.len*2/3},[],px,f(s,dentro));}}
-function quebra(){const o=obj(sel);if(sel.t==='seg'){const{s,c,i}=achaSeg(sel.id);aoNominal(c);const n={...s,id:id(),len:s.len/2,med:false,calc:false},presos=guardaPresos(c),v=verts(c),vec=[v[i+1][0]-v[i][0],v[i+1][1]-v[i][1]],med=s.med,sa={...s};s.len/=2;s.med=s.calc=false;c.segs.splice(i+1,0,n);
+function quebra(){const o=obj(sel);if(sel.t==='seg'){const{s,c,i}=achaSeg(sel.id);aoNominal(c);soltaCurva(s);const n={...s,id:id(),len:s.len/2,med:false,calc:false},presos=guardaPresos(c),v=verts(c),vec=[v[i+1][0]-v[i][0],v[i+1][1]-v[i][1]],med=s.med,sa={...s};s.len/=2;s.med=s.calc=false;c.segs.splice(i+1,0,n);
     const g=(c.ligs||[]).find(z=>z.ids.includes(s.id));if(g)g.ids.splice(g.ids.indexOf(s.id)+1,0,n.id);else if(med)(c.ligs??=[]).push({ids:[s.id,n.id],vec,a0:s.ang});
     devolvePresos(c,presos,{ids:[s.id],sa,sb:sa,A_:s,B_:n,a:{t:s.len},b:{t:s.len},novos:[s,n]});sel={t:'canto',de:'c',id:c.id,i:i+1};}
   else{const i=ladoAtivo(),F=daForma(o);F.segs.forEach(s=>{s.calc=false;});const s=F.segs[i],n=seg_(s.ang,s.len/2);s.len/=2;s.med=false;F.segs.splice(i+1,0,n);acerta(o);sel={t:'canto',de:'e',id:o.id,i:i+1};}
@@ -137,7 +137,7 @@ function poeAngulo(a){const{c}=donoCanto(),i=sel.i,g=direita(c)?a-180:180-a,d=g-
 function tiraCanto(){const d=donoCanto();let{c,e}=d,i=sel.i,n=c.segs.length;if(e)c.segs.forEach(s=>{s.calc=false;});if(e&&n<4)return avisa('Uma peça precisa de pelo menos três cantos.');
   if(!c.closed&&(i===0||i===n)){sel={t:'seg',id:c.segs[i?n-1:0].id};return del();}
   if(!e)aoNominal(c);if(c.closed&&i%n===0){gira(c,1);i=n-1;}
-  const v=verts(c),a=c.segs[i-1],b=c.segs[i],reto=Math.abs(norm(a.ang-b.ang))<1,presos=e?[]:guardaPresos(c),sa={...a},sb={...b};a.med=reto&&a.med&&b.med;a.calc=false;a.angOk=reto&&a.angOk;delete a.comp;const w=[v[i+1][0]-v[i-1][0],v[i+1][1]-v[i-1][1]];a.len=Math.hypot(...w);a.ang=norm(Math.atan2(w[1],w[0])/R);c.segs.splice(i,1);
+  const v=verts(c),a=c.segs[i-1],b=c.segs[i],reto=Math.abs(norm(a.ang-b.ang))<1,presos=e?[]:guardaPresos(c),sa={...a},sb={...b};a.med=reto&&a.med&&b.med;a.calc=false;soltaCurva(a);a.angOk=reto&&a.angOk;delete a.comp;const w=[v[i+1][0]-v[i-1][0],v[i+1][1]-v[i-1][1]];a.len=Math.hypot(...w);a.ang=norm(Math.atan2(w[1],w[0])/R);c.segs.splice(i,1);
   for(const g of c.ligs||[])g.ids=g.ids.filter(z=>z!==b.id);
   if(e){acerta(e,true);sel=null;simplifica(e);escolhe({t:'el',id:e.id});}
   else{contas(c);devolvePresos(c,presos,{ids:[a.id,b.id],sa,sb,A_:a,B_:a,a:{t:sa.len},b:{t:0},novos:[a]});sel={t:'seg',id:a.id};}fi=0;}

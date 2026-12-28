@@ -13,7 +13,7 @@ async function gravaLocal(){const j=JSON.stringify(M);if(j===ultimo)return true;
 const guardaVarios=l=>new Promise(r=>{if(!bd)return r(false);try{const t=bd.transaction('k','readwrite'),o=t.objectStore('k');for(const[k,v]of l)v===undefined?o.delete(k):o.put(v,k);t.oncomplete=()=>r(true);t.onerror=t.onabort=()=>r(false);}catch{r(false);}});
 function faltaTudo(m){const a=A,s=sel;let n=0;try{sel=null;for(const x of m.ambs){A=x;n+=pend().length;}}finally{A=a;sel=s;}return n;}
 async function abreMedicao(i){await gravaLocal();const d=await le('med:'+i);if(!d)return avisa('Não encontrei essa medição neste aparelho.');usa(JSON.parse(d),i);await guarda('aberta',i);await carregaFotos();verLista=false;enquadra();tudo();}
-function usa(m,i){M=m;M.ambs.forEach(arruma);elev=null;tri=false;armado=null;VPl=null;mid=i;iA=0;A=M.ambs[0];ultimo=JSON.stringify(M);sel=null;foto=null;verFotos=false;geral=false;buf=null;passado=[];futuro=[];fi=0;imgs={};tool=A.chains.length?'sel':'parede';}
+function usa(m,i){const velha=m.ambs.some(a=>!a.porBaixo&&(a.els||[]).some(e=>e.tipo==='pedra'));M=m;M.ambs.forEach(arruma);elev=null;tri=false;armado=null;VPl=null;mid=i;iA=0;A=M.ambs[0];ultimo=velha?'':JSON.stringify(M);sel=null;foto=null;verFotos=false;geral=false;buf=null;passado=[];futuro=[];fi=0;imgs={};tool=A.chains.length?'sel':'parede';}
 async function carregaFotos(){for(const f of M.ambs.flatMap(a=>a.fotos)){const s=await le('foto:'+f.id);if(s)poeImg(f.id,s);else if(f.nuvem)poeImg(f.id,'/_blob/'+encodeURIComponent(f.nuvem));}}
 async function novaMedicao(){await gravaLocal();usa({cliente:'',ambs:[novoAmb('Cozinha')]},'m'+novaVersao());verLista=false;enquadra();tudo();$('cliente').focus();}
 /* primeira abertura desta versão: a medição que já existia entra na lista */
