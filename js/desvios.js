@@ -33,6 +33,7 @@ const esquadraTudo=()=>{A.chains.forEach(esquadra);passaCubas();alinhaTorneiras(
 
 /* o que vale conferir antes de sair da obra. grave: 1 atrapalha o móvel; 0 é aviso */
 function desvios(){const l=[],ad=(g,grave,txt,s)=>l.push({g,grave,txt,s});if(!A.chains.length)return l;
+  for(const{s}of segs())if(faltaFazer(s).length)ad('retorno',1,textoRetorno(s),{t:'seg',id:s.id,rola:'.obra'});
   for(const c of A.chains){const n=c.segs.length;
     c.segs.forEach((s,i)=>{if(!c.closed&&!i)return;const a=c.segs[(i-1+n)%n],m=norm(s.ang-a.ang-nomDe(s)+nomDe(a)),q=s.nom!=null||a.nom!=null?m:s.esq!=null?norm((direita(c)?s.esq-180:180-s.esq)-norm(Math.round(norm(s.ang-a.ang)/45)*45)):orto(s.ang-a.ang)?0:s.angOk&&!orto(norm(s.ang-a.ang))&&Math.abs(norm(norm(s.ang-a.ang)-Math.round(norm(s.ang-a.ang)/90)*90))<8?norm(norm(s.ang-a.ang)-Math.round(norm(s.ang-a.ang)/90)*90):0;
       const mm=Math.abs(Math.tan(q*R))*600;if(mm<1.5)return;const g=interno(c,i),abre=(direita(c)?q:-q)>0;ad('esquadro',mm>=5?1:0,`Canto das paredes ${nSeg(a.id)} e ${nSeg(s.id)} fora de esquadro: ${pf(g)} graus, ${abre?'abre':'fecha'} ${pf(mm,0)} mm em 600${c.incerto&&s.esq==null?'. É uma estimativa pelos lados; meça uma diagonal para confirmar':''}`,{t:'canto',de:'c',id:c.id,i:c.closed?i:i});});}
