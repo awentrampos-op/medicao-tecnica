@@ -61,6 +61,7 @@ const GRUPOS=[
   ['berco','Berço',{l:700,a:950,p:1300,b:0,d:'fica',q:'larg alt prof'}],
   ['criado','Criado-mudo',{l:450,a:550,p:400,b:0,d:'fica',q:'larg alt prof'}],
   ['comoda','Cômoda',{l:1000,a:900,p:450,b:0,d:'fica',q:'larg alt prof'}],
+  ['cortineiro'],
   ['mesa','Mesa ou escrivaninha',{l:1200,a:750,p:600,b:0,d:'fica',q:'larg alt prof'}],
   ['sofa','Sofá',{l:2000,a:850,p:900,b:0,d:'fica',q:'larg alt prof'}],
   ['movel','Outro móvel',{l:600,a:800,p:450,b:0,d:'fica',q:'larg alt prof'}]]],
@@ -91,6 +92,8 @@ const GRUPOS=[
   ['ar-janela','Ar-condicionado de janela',{l:560,a:380,p:300,b:1800,t:1,d:'fica',q:'larg alt prof base'}],
   ['condensadora','Condensadora',{l:800,a:550,p:300,b:0,d:'fica',q:'larg alt prof'}],
   ['gesso','Rebaixo de gesso ou sanca',{fer:'gesso'}],
+  /* vão da cortina no forro: corre a parede inteira, a não ser que se diga o comprimento; a medida que importa é a da parede até o gesso */
+  ['cortineiro','Cortineiro',{l:3000,a:60,p:150,v:'teto',cort:1,d:'fica',q:'prof'}],
   ['sanca','Sanca ou forro rebaixado',{velho:1,l:1500,a:150,p:500,v:'teto',d:'fica',q:'larg alt prof'}],
   ['exaustor','Exaustor',{l:200,a:200,p:120,b:2000,c:1,t:1,d:'fica',q:'larg base'}],
   ['cortina','Cortina ou persiana',{l:1500,a:2300,p:150,b:100,d:'fica',q:'larg alt prof'}]]],
@@ -103,17 +106,20 @@ const IT={};for(const[gr,l]of GRUPOS)for(const[k,n,x]of l)if(x)IT[k]={k,n,gr,q:'
 /* o mesmo item pode aparecer em dois grupos; o que saiu da lista continua valendo nas medições antigas */
 for(const g of GRUPOS){g[1]=g[1].map(i=>i[2]?i:[i[0],IT[i[0]].n]).filter(i=>!IT[i[0]].velho);}
 const ct=o=>IT[o.tipo]||IT.obra, nomeIt=o=>o.nome||ct(o).n;
+const rotIt=o=>nomeIt(o)+(ct(o).cort&&o.prof!=null?' '+pf(o.prof):'');
 const DESTINO=[['fica','Fica no lugar'],['novo','Vai no móvel'],['sai','Vai sair']];
 /* medida digitada, ou o rascunho do desenho, ou o tamanho de partida */
 const vd=(o,k,p)=>o[k]??o.d?.[k]??p;
 /* caixa do item presa à parede: t ao longo dela, k saindo dela, z a partir do piso */
-function itCaixa(o){const f=o.seg&&face(o.seg);if(!f)return null;const c=ct(o),pd=A.pd||2600,w=vd(o,'larg',c.l),p=c.red?c.k==='torneira'?w:vd(o,'prof',w):vd(o,'prof',c.p),h=vd(o,'alt',c.a||pd),
+function itCaixa(o){const f=o.seg&&face(o.seg);if(!f)return null;const c=ct(o),pd=A.pd||2600;
+  if(c.cort){const w=o.larg??f.L,p=vd(o,'prof',c.p),t0=o.larg==null?0:o.dist==null?Math.max(0,Math.min(f.L-w,(o.d?.t??f.L/2)-w/2)):daEsq(f,o.canto,o.dist,w);return{f,t0,t1:t0+w,k0:0,k1:p,hc:hc(f,Math.max(0,Math.min(f.L,t0+w/2))),z0:pd-c.a,z1:pd,w,p,h:c.a,c};}
+  const w=vd(o,'larg',c.l),p=c.red?c.k==='torneira'?w:vd(o,'prof',w):vd(o,'prof',c.p),h=vd(o,'alt',c.a||pd),
   t0=o.dist==null?(o.d?.t??f.L/2)-w/2:daEsq(f,o.canto,o.dist-(c.c?w/2:0),w),af=vd(o,'af',c.c?c.af??p/2:0),k0=c.c?af-p/2:af,z0=c.v==='teto'&&o.base==null&&o.d?.base==null?pd-h:c.k==='torneira'?topoEm(o.seg,t0+w/2):vd(o,'base',c.b==='pedra'?topoEm(o.seg,t0+w/2):c.b||0);
   return{f,t0,t1:t0+w,k0,k1:k0+p,hc:hc(f,Math.max(0,Math.min(f.L,t0+w/2))),z0,z1:z0+h,w,p,h,c};}
 const itRet=o=>{const b=itCaixa(o);return b&&ret(b.f,b.t0,b.w,b.k0+b.hc,b.k1+b.hc);};
 const itMeio=b=>pt(b.f,(b.t0+b.t1)/2,(b.k0+b.k1)/2+b.hc);
-const camposIt=o=>{const c=ct(o),q=c.q.split(' '),x=k=>q.includes(k)?{}:{o:1},l=[c_('larg',c.red?'Diâmetro':c.gira&&!o.gira?'Comprimento':'Largura',x('larg'))];l.push(c_('alt','Altura',x('alt')));l.push(c.red?c_('prof',c.k==='torneira'?'Do furo até a ponta do bico':'Profundidade, se não for redondo',{o:1}):c_('prof',c.gira?o.gira?'Comprimento':'Largura':c.v==='teto'&&c.c?'Largura para dentro do ambiente':'Profundidade',x('prof')));
+const camposIt=o=>{if(ct(o).cort)return[c_('prof','Da parede até a borda do gesso'),c_('larg','Comprimento, se não for a parede inteira',{o:1}),...(o.seg&&o.larg!=null?[c_('dist','Distância '+seta(o))]:[])];const c=ct(o),q=c.q.split(' '),x=k=>q.includes(k)?{}:{o:1},l=[c_('larg',c.red?'Diâmetro':c.gira&&!o.gira?'Comprimento':'Largura',x('larg'))];l.push(c_('alt','Altura',x('alt')));l.push(c.red?c_('prof',c.k==='torneira'?'Do furo até a ponta do bico':'Profundidade, se não for redondo',{o:1}):c_('prof',c.gira?o.gira?'Comprimento':'Largura':c.v==='teto'&&c.c?'Largura para dentro do ambiente':'Profundidade',x('prof')));
   if(c.k==='torneira');else if(c.v!=='teto')l.push(c_('base',c.c&&(c.k==='duto'||c.k==='exaustor')?'Altura do piso até embaixo':'Altura do piso até embaixo',x('base')));else l.push(c_('base','Do piso até embaixo dele',{o:1}));
   if(o.seg)l.push(c_('dist',`${c.c?'Do centro ':'Distância '}${seta(o)}`),c_('af',c.c?'Do centro até a parede':'Afastado da parede',x('af')));return l;};
-const faltaIt=o=>{if(o.dest==='sai')return[];const c=ct(o),n={larg:c.red?'diâmetro':'largura',alt:'altura',prof:'profundidade',base:'altura do piso',af:'distância da parede',dist:'posição'},q=c.q.split(' ').filter(k=>k&&(o.seg||!['base','af'].includes(k)));if(o.seg)q.push('dist');return q.filter(k=>o[k]==null).map(k=>n[k]);};
+const faltaIt=o=>{if(o.dest==='sai')return[];if(ct(o).cort)return[...(o.prof==null?['medida da parede até o gesso']:[]),...(!o.seg?['parede']:o.larg!=null&&o.dist==null?['posição']:[])];const c=ct(o),n={larg:c.red?'diâmetro':'largura',alt:'altura',prof:'profundidade',base:'altura do piso',af:'distância da parede',dist:'posição'},q=c.q.split(' ').filter(k=>k&&(o.seg||!['base','af'].includes(k)));if(o.seg)q.push('dist');return q.filter(k=>o[k]==null).map(k=>n[k]);};
 function novoItem(k,seg=null,t=null,x={}){const c=IT[k],o={id:id(),tipo:k,seg,canto:'E',dist:null,af:null,larg:null,alt:null,prof:null,base:null,dest:c.d,obs:'',marca:'',d:{},...x};if(seg){const f=face(seg);o.d.t=t??f.L/2;o.canto=o.d.t<=f.L/2?'E':'D';}A.itens.push(o);return o;}

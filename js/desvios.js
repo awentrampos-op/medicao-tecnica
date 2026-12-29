@@ -52,6 +52,7 @@ function desvios(){const l=[],ad=(g,grave,txt,s)=>l.push({g,grave,txt,s});if(!A.
   /* instalações: o que costuma ser esquecido na obra */
   const P=A.pts.filter(p=>p.seg&&face(p.seg)).map(p=>{const f=face(p.seg),t=p.dist==null?p.t??f.L/2:daEsq(f,p.canto,p.dist);return{p,m:pw(f,t,p.piso?vd(p,'af',0):0)};}),perto=(m,re,d)=>P.some(x=>re.test(x.p.tipo)&&dist(x.m,m)<d),cx=A.itens.filter(o=>o.seg&&o.dest!=='sai').map(o=>({o,b:itCaixa(o)})).filter(x=>x.b);
   for(const{o,b}of cx){const n=nomeIt(o),q={t:'it',id:o.id},m=pt(b.f,(b.t0+b.t1)/2,0);
+    if(ct(o).cort&&o.prof!=null&&Math.abs(o.prof-150)>=5)ad('medida',0,`${n} da parede ${nSeg(o.seg)} com ${pf(o.prof)}, e o costume é 150`,q);
     if(ct(o).t&&!perto(m,/Tomada/,b.w/2+900))ad('instalacao',0,`${n} sem tomada marcada por perto`,q);
     if(o.tipo==='aquecedor'){if(!perto(m,/Gás/,1500))ad('instalacao',1,'Aquecedor sem ponto de gás marcado por perto',q);if(!perto(m,/Água Quente/,1500))ad('instalacao',0,'Aquecedor sem saída de água quente marcada',q);if(!A.itens.some(x=>x.tipo==='duto')&&!A.cubas.some(x=>A.els.find(e=>e.id===x.pedra)?.tipo==='viga'))ad('instalacao',1,'Aquecedor sem a saída do duto ou o rasgo na viga',q);}
     if(ct(o).g&&!perto(m,/Gás/,1600))ad('instalacao',0,`${n} sem ponto de gás marcado por perto`,q);
